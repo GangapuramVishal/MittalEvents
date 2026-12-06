@@ -1,6 +1,41 @@
+<script setup lang="ts">
+import { useSiteSettings } from '~/composables/useSiteSettings'
+import { useContent } from '~/composables/useContent'
+import { useServices } from '~/composables/useServices'
+import { useCapabilities } from '~/composables/useCapabilities'
+import { usePortfolio } from '~/composables/usePortfolio'
+import { useAchievements } from '~/composables/useAchievements'
+import { useTestimonials } from '~/composables/useTestimonials'
+
+import HeroSection from '~/components/home/HeroSection.vue'
+import TrustStrip from '~/components/home/TrustStrip.vue'
+import ServicesGrid from '~/components/home/ServicesGrid.vue'
+import CapabilitiesRow from '~/components/home/CapabilitiesRow.vue'
+import FeaturedWork from '~/components/home/FeaturedWork.vue'
+import ProcessSteps from '~/components/home/ProcessSteps.vue'
+import AchievementsStrip from '~/components/home/AchievementsStrip.vue'
+import TestimonialsSection from '~/components/home/TestimonialsSection.vue'
+import CtaBand from '~/components/home/CtaBand.vue'
+
+const { settings } = useSiteSettings()
+const { blocks } = useContent()
+const { services } = useServices()
+const { capabilities } = useCapabilities()
+const { events } = usePortfolio()
+const { achievements } = useAchievements()
+const { testimonials } = useTestimonials()
+</script>
+
 <template>
-  <main>
-    <h1>Mittal Events</h1>
-    <p>Every Occasion Deserves Extraordinary</p>
-  </main>
+  <div>
+    <HeroSection :settings="settings" :blocks="blocks" />
+    <TrustStrip :blocks="blocks" />
+    <ServicesGrid :services="services" :blocks="blocks" />
+    <CapabilitiesRow :capabilities="capabilities" :blocks="blocks" />
+    <FeaturedWork v-if="events.length > 0" :events="events" :blocks="blocks" />
+    <ProcessSteps :blocks="blocks" />
+    <AchievementsStrip v-if="achievements.length > 0" :achievements="achievements" :blocks="blocks" />
+    <TestimonialsSection v-if="testimonials.length > 0" :testimonials="testimonials" :blocks="blocks" />
+    <CtaBand :settings="settings" :blocks="blocks" />
+  </div>
 </template>
