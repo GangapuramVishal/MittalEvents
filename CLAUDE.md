@@ -265,3 +265,18 @@ Next: REQ-YYY (approval required)
 | Content integrity rules | steering §18 |
 | Pending client confirmations | steering §19 |
 | Requirement list & order | `docs/mittal-events/phase-1-requirements.md` |
+
+---
+
+## 11. ENVIRONMENT & COMMANDS
+
+**Windows PowerShell only** — this repo runs on Windows. Never use Unix/Bash commands (`pkill`, `grep`, `curl -s`, `&&` chaining). Use native PowerShell:
+
+- Kill process: `Stop-Process -Name "node" -Force` or `Stop-Process -Name "vite" -Force`
+- Run dev: `pnpm dev`
+- Check HTTP: `Invoke-WebRequest -Uri "http://localhost:3000/" -UseBasicParsing`
+- Search files: `Get-ChildItem -Recurse -Filter "*.vue" | Select-String "pattern"`
+- Typecheck: `pnpm typecheck`
+- Build: `pnpm build`
+
+All commands in this doc and reports use `pnpm` (not `npm`/`yarn`).

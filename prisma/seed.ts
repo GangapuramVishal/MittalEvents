@@ -180,7 +180,27 @@ const CONTENT_BLOCKS = [
   { key: 'home.trust.2', page: 'home', label: 'Trust statement 2', type: 'TEXT', value: 'Destination Events on Request' },
   { key: 'home.trust.3', page: 'home', label: 'Trust statement 3', type: 'TEXT', value: 'End-to-End Coordination' },
   { key: 'home.trust.4', page: 'home', label: 'Trust statement 4', type: 'TEXT', value: 'Personalised Planning' },
+  // Home services section
+  { key: 'home.services.eyebrow', page: 'home', label: 'Services eyebrow', type: 'TEXT', value: 'What We Do' },
+  { key: 'home.services.heading', page: 'home', label: 'Services heading', type: 'TEXT', value: 'Signature Services' },
+  // Services index page
+  { key: 'services.index.eyebrow', page: 'services', label: 'Services eyebrow', type: 'TEXT', value: 'Our Offerings' },
+  { key: 'services.index.heading', page: 'services', label: 'Services heading', type: 'TEXT', value: 'Our Services' },
+  { key: 'services.index.intro', page: 'services', label: 'Services intro', type: 'TEXT', value: 'Every celebration is unique. We plan and execute each occasion end to end — from concept to the final celebration.' },
+  // Home capabilities section
+  { key: 'home.capabilities.eyebrow', page: 'home', label: 'Capabilities eyebrow', type: 'TEXT', value: 'What We Offer' },
+  { key: 'home.capabilities.heading', page: 'home', label: 'Capabilities heading', type: 'TEXT', value: 'Our Capabilities' },
+  // Home featured work section
+  { key: 'home.featured.eyebrow', page: 'home', label: 'Featured work eyebrow', type: 'TEXT', value: 'Our Work' },
+  { key: 'home.featured.heading', page: 'home', label: 'Featured work heading', type: 'TEXT', value: 'Featured Work' },
+  // Home testimonials section
+  { key: 'home.testimonials.eyebrow', page: 'home', label: 'Testimonials eyebrow', type: 'TEXT', value: 'Kind Words' },
+  { key: 'home.testimonials.heading', page: 'home', label: 'Testimonials heading', type: 'TEXT', value: 'Testimonials' },
+  // Home achievements section
+  { key: 'home.achievements.eyebrow', page: 'home', label: 'Achievements eyebrow', type: 'TEXT', value: 'Milestones' },
+  { key: 'home.achievements.heading', page: 'home', label: 'Achievements heading', type: 'TEXT', value: 'Achievements' },
   // Home process
+  { key: 'home.process.eyebrow', page: 'home', label: 'Process eyebrow', type: 'TEXT', value: 'Process' },
   { key: 'home.process.heading', page: 'home', label: 'Process heading', type: 'TEXT', value: 'How We Work' },
   { key: 'home.process.step1.label', page: 'home', label: 'Step 1 label', type: 'TEXT', value: 'Enquire' },
   { key: 'home.process.step1.desc', page: 'home', label: 'Step 1 desc', type: 'TEXT', value: 'Tell us about your occasion.' },
@@ -196,7 +216,34 @@ const CONTENT_BLOCKS = [
   { key: 'home.cta.primaryCta', page: 'home', label: 'CTA primary', type: 'TEXT', value: 'Plan Your Event' },
   // About
   { key: 'about.hero.heading', page: 'about', label: 'About hero heading', type: 'TEXT', value: 'Our Story' },
+  { key: 'about.hero.subheading', page: 'about', label: 'About hero subheading', type: 'TEXT', value: 'Three friends. One dream. Every celebration, extraordinary.' },
+  // About founders
+  { key: 'about.founders.eyebrow', page: 'about', label: 'Founders eyebrow', type: 'TEXT', value: 'Meet Our Founders' },
+  { key: 'about.founders.heading', page: 'about', label: 'Founders heading', type: 'TEXT', value: 'The People Behind Mittal Events' },
+  { key: 'about.founder.yash.name', page: 'about', label: 'Founder Yash name', type: 'TEXT', value: 'Yash Mittal' },
+  { key: 'about.founder.yash.role', page: 'about', label: 'Founder Yash role', type: 'TEXT', value: 'Co-founder' },
+  { key: 'about.founder.yash.story', page: 'about', label: 'Founder Yash story', type: 'RICH_TEXT', value: 'From our first late-night planning session to every celebration we\'ve crafted since, Yash brings the vision that turns ordinary moments into extraordinary memories. He believes that every event deserves a story worth telling.' },
+  { key: 'about.founder.vishal.name', page: 'about', label: 'Founder Vishal name', type: 'TEXT', value: 'Vishal Mittal' },
+  { key: 'about.founder.vishal.role', page: 'about', label: 'Founder Vishal role', type: 'TEXT', value: 'Co-founder' },
+  { key: 'about.founder.vishal.story', page: 'about', label: 'Founder Vishal story', type: 'RICH_TEXT', value: 'Vishal ensures every detail — from the first consultation to the final farewell — is executed with precision and heart. His commitment to flawless coordination means you can simply celebrate.' },
+  { key: 'about.founder.kavya.name', page: 'about', label: 'Founder Kavya name', type: 'TEXT', value: 'Kavya Mittal' },
+  { key: 'about.founder.kavya.role', page: 'about', label: 'Founder Kavya role', type: 'TEXT', value: 'Co-founder' },
+  { key: 'about.founder.kavya.story', page: 'about', label: 'Founder Kavya story', type: 'RICH_TEXT', value: 'Kavya curates the beauty in every celebration — the colours, the textures, the moments that take your breath away. She turns themes into living, breathing experiences you feel, not just see.' },
+  // About values
   { key: 'about.values.heading', page: 'about', label: 'About values heading', type: 'TEXT', value: 'Why Mittal Events' },
+  { key: 'about.values.eyebrow', page: 'about', label: 'About values eyebrow', type: 'TEXT', value: 'The Standard We Hold' },
+  { key: 'about.values.intro', page: 'about', label: 'About values intro', type: 'TEXT', value: 'We don\'t just plan events. We craft celebrations that reflect who you are — with care, creativity, and an unwavering attention to every detail.' },
+  { key: 'about.values.reason.1', page: 'about', label: 'About value reason 1', type: 'TEXT', value: 'End-to-End Coordination — one team, one vision, from concept to celebration' },
+  { key: 'about.values.reason.2', page: 'about', label: 'About value reason 2', type: 'TEXT', value: 'Thematic Decoration — concept-driven design matched to your occasion' },
+  { key: 'about.values.reason.3', page: 'about', label: 'About value reason 3', type: 'TEXT', value: 'Photography & Videography — discreet storytellers capturing every candid moment' },
+  { key: 'about.values.reason.4', page: 'about', label: 'About value reason 4', type: 'TEXT', value: 'Catering & Menu Design — curated menus built around your guests and occasion' },
+  { key: 'about.values.reason.5', page: 'about', label: 'About value reason 5', type: 'TEXT', value: 'Entertainment & Music — live acts and playlists that keep the energy high' },
+  { key: 'about.values.reason.6', page: 'about', label: 'About value reason 6', type: 'TEXT', value: 'Venue Sourcing — finding the right space, from banquet halls to lawns' },
+  // About capabilities recap
+  { key: 'about.capabilities.eyebrow', page: 'about', label: 'About capabilities eyebrow', type: 'TEXT', value: 'What We Offer' },
+  { key: 'about.capabilities.heading', page: 'about', label: 'About capabilities heading', type: 'TEXT', value: 'Our Capabilities' },
+  { key: 'about.capabilities.intro', page: 'about', label: 'About capabilities intro', type: 'TEXT', value: 'From concept to celebration — coordination, decoration, photography, catering, entertainment and venue sourcing, all under one roof.' },
+  { key: 'about.capabilities.linkLabel', page: 'about', label: 'About capabilities link label', type: 'TEXT', value: 'Explore All Services' },
   // Contact
   { key: 'contact.heading', page: 'contact', label: 'Contact heading', type: 'TEXT', value: 'Get in Touch' },
   { key: 'contact.note', page: 'contact', label: 'Contact note', type: 'TEXT', value: 'We will reach out on WhatsApp or phone within one working day.' },

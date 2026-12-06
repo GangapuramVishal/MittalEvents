@@ -51,6 +51,7 @@ export default defineNuxtConfig({
   alias: {
     '~~/': rootDir,
     '@@/': rootDir,
+    '#shared': rootDir + '/shared',
   },
 
   vite: {
