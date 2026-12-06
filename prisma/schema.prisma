@@ -1,0 +1,282 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// Enums matching steering.md §6
+enum AdminRole {
+  ADMIN
+  EDITOR
+}
+
+enum EnquiryKind {
+  EVENT
+  GENERAL
+}
+
+enum EnquiryStatus {
+  NEW
+  CONTACTED
+  QUOTATION_SENT
+  FINALISED
+  COMPLETED
+  LOST
+}
+
+enum MediaKind {
+  IMAGE
+  VIDEO_EMBED
+}
+
+enum ContentBlockType {
+  TEXT
+  RICH_TEXT
+  IMAGE_URL
+  URL
+}
+
+// Admin users table
+model AdminUser {
+  id          String    @id @default(cuid())
+  supabaseId  String    @unique
+  email       String    @unique
+  name        String
+  role        AdminRole @default(EDITOR)
+  isActive    Boolean   @default(true)
+  lastLoginAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  statusChanges EnquiryStatusHistory[]
+  uploadedMedia MediaAsset[]
+
+  @@map("admin_users")
+}
+
+// Site settings singleton
+model SiteSetting {
+  id                     String   @id @default("singleton")
+  businessName           String   @default("Mittal Events")
+  tagline                String   @default("Every Occasion Deserves Extraordinary")
+  primaryPhone           String
+  phoneNumbers           Json?
+  whatsappNumbers        Json?
+  publicEmail            String
+  notificationEmail      String
+  addressLine            String?
+  city                   String?
+  state                  String?
+  pincode                String?
+  mapEmbedUrl            String?
+  serviceArea            String?
+  instagramUrl           String?
+  facebookUrl            String?
+  youtubeUrl             String?
+  whatsappDefaultMessage String?
+  enquiryAutoReplyDays   Int      @default(1)
+  gaMeasurementId        String?
+  gscVerification        String?
+  updatedAt              DateTime @updatedAt
+
+  @@map("site_settings")
+}
+
+// Services (9 categories from steering.md §6)
+model Service {
+  id               String   @id @default(cuid())
+  name             String
+  slug             String   @unique
+  tagline          String?
+  shortDescription String
+  description      String
+  icon             String?
+  heroImageUrl     String?
+  seoTitle         String?
+  seoDescription   String?
+  isActive         Boolean  @default(true)
+  sortOrder        Int      @default(0)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  capabilities    ServiceCapability[]
+  portfolioEvents PortfolioEvent[]
+  enquiries       Enquiry[]
+
+  @@map("services")
+}
+
+// Capabilities (6 core capabilities)
+model Capability {
+  id          String  @id @default(cuid())
+  title       String
+  description String
+  icon        String?
+  sortOrder   Int     @default(0)
+  isActive    Boolean @default(true)
+
+  services ServiceCapability[]
+
+  @@map("capabilities")
+}
+
+// Service-Capability mapping (junction table)
+model ServiceCapability {
+  serviceId    String
+  capabilityId String
+
+  service    Service    @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+  capability Capability @relation(fields: [capabilityId], references: [id], onDelete: Cascade)
+
+  @@id([serviceId, capabilityId])
+  @@map("service_capabilities")
+}
+
+// Portfolio events (genuine events uploaded through Admin Panel)
+model PortfolioEvent {
+  id           String    @id @default(cuid())
+  title        String
+  slug         String    @unique
+  serviceId    String?
+  city         String?
+  eventDate    DateTime?
+  summary      String?
+  description  String?
+  coverImageUrl String?
+  isFeatured   Boolean   @default(false)
+  isActive     Boolean   @default(true)
+  sortOrder    Int       @default(0)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  service Service?         @relation(fields: [serviceId], references: [id])
+  images  PortfolioImage[]
+
+  @@index([serviceId, isActive])
+  @@map("portfolio_events")
+}
+
+// Portfolio images (per-event gallery)
+model PortfolioImage {
+  id            String    @id @default(cuid())
+  eventId       String
+  url           String
+  thumbUrl      String?
+  caption       String?
+  kind          MediaKind @default(IMAGE)
+  videoProvider String?
+  videoId       String?
+  sortOrder     Int       @default(0)
+
+  event PortfolioEvent @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  @@map("portfolio_images")
+}
+
+// Media assets (uploaded via admin media library)
+model MediaAsset {
+  id           String   @id @default(cuid())
+  fileName     String
+  storagePath  String   @unique
+  url          String
+  thumbUrl     String
+  mimeType     String
+  sizeBytes    Int
+  width        Int?
+  height       Int?
+  altText      String?
+  uploadedById String?
+  createdAt    DateTime @default(now())
+
+  uploadedBy AdminUser? @relation(fields: [uploadedById], references: [id])
+
+  @@map("media_assets")
+}
+
+// Achievements (rendered only when active record exists)
+model Achievement {
+  id        String  @id @default(cuid())
+  label     String
+  value     String
+  suffix    String?
+  icon      String?
+  sortOrder Int     @default(0)
+  isActive  Boolean @default(true)
+
+  @@map("achievements")
+}
+
+// Testimonials (hidden unless isPublished = true)
+model Testimonial {
+  id           String   @id @default(cuid())
+  customerName String
+  city         String?
+  eventType    String?
+  quote        String
+  rating       Int      @default(5)
+  source       String?
+  isPublished  Boolean  @default(false)
+  sortOrder    Int      @default(0)
+  createdAt    DateTime @default(now())
+
+  @@map("testimonials")
+}
+
+// Content blocks (editable labels, all draft-copy marked for client review)
+model ContentBlock {
+  id        String           @id @default(cuid())
+  key       String           @unique
+  page      String
+  label     String
+  type      ContentBlockType @default(TEXT)
+  value     String           @default("")
+  updatedAt DateTime         @updatedAt
+
+  @@index([page])
+  @@map("content_blocks")
+}
+
+// Enquiries (public submission form entries)
+model Enquiry {
+  id           String        @id @default(cuid())
+  reference    String        @unique
+  kind         EnquiryKind   @default(EVENT)
+  name         String
+  phone        String
+  email        String?
+  serviceId    String?
+  serviceLabel String?
+  eventDate    DateTime?
+  cityVenue    String?
+  guestCount   String?
+  budgetRange  String?
+  message      String?
+  sourcePage   String?
+  status       EnquiryStatus @default(NEW)
+  adminNotes   String?
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  service Service?                @relation(fields: [serviceId], references: [id])
+  history EnquiryStatusHistory[]
+
+  @@index([status, createdAt])
+  @@map("enquiries")
+}
+
+// Enquiry status history audit trail
+model EnquiryStatusHistory {
+  id          String        @id @default(cuid())
+  enquiryId   String
+  status      EnquiryStatus
+  note        String?
+  changedById String?
+  createdAt   DateTime      @default(now())
+
+  enquiry   Enquiry    @relation(fields: [enquiryId], references: [id], onDelete: Cascade)
+  changedBy AdminUser? @relation(fields: [changedById], references: [id])
+
+  @@map("enquiry_status_history")
+}

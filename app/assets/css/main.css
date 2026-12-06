@@ -1,0 +1,120 @@
+@import "tailwindcss";
+
+@theme {
+  /* Gold — gradient only, never flat */
+  --color-gold-50:  #FBF7ED;
+  --color-gold-100: #F7EFD9;
+  --color-gold-200: #EEDFB4;
+  --color-gold-300: #E3C87E;
+  --color-gold-400: #D4B05F;
+  --color-gold-500: #C9A24B; /* primary */
+  --color-gold-600: #AF8838;
+  --color-gold-700: #8C6B2F;
+  --color-gold-800: #6B5126;
+  --color-gold-900: #4E3C1E;
+
+  /* Ink — deep blacks */
+  --color-ink-950: #080808;
+  --color-ink-900: #0E0E0E;
+  --color-ink-800: #171715;
+  --color-ink-700: #22221F;
+  --color-ink-600: #2E2E2A;
+
+  /* Ivory — off-white paper */
+  --color-ivory-50:  #FBF9F4;
+  --color-ivory-100: #F7F3EA;
+  --color-ivory-200: #EFE9DB;
+
+  /* Stone — warm greys */
+  --color-stone-400: #A39C8F;
+  --color-stone-500: #8A8378;
+  --color-stone-600: #6B655C;
+
+  /* Status colours */
+  --color-success: #2F7D4F;
+  --color-danger:  #B3352C;
+  --color-warning: #B7791F;
+
+  /* WhatsApp — reserved for WhatsApp actions only */
+  --color-whatsapp: #25D366;
+
+  /* Typography */
+  --font-display: "Cormorant Garamond", Georgia, serif;
+  --font-sans:    "Inter", system-ui, sans-serif;
+
+  /* Border radius: sharp, formal */
+  --radius-xs: 2px;
+
+  /* Motion: luxury easing */
+  --ease-luxe: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Gold gradient utility (used via bg-gold-gradient class) */
+.bg-gold-gradient {
+  background-image: linear-gradient(135deg, #E3C87E, #C9A24B 55%, #A8813A);
+}
+
+/* Global base styles */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--color-ink-800);
+  background-color: var(--color-ivory-50);
+  line-height: 1.7;
+  font-size: 1rem;
+}
+
+::selection {
+  background-color: var(--color-gold-300);
+  color: var(--color-ink-900);
+}
+
+/* Focus visible — gold ring, 2px offset */
+:focus-visible {
+  outline: 2px solid var(--color-gold-500);
+  outline-offset: 2px;
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Scrollbar styling (optional, subtle) */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--color-ivory-100);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-stone-400);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-stone-500);
+}
