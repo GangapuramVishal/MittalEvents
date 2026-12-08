@@ -63,7 +63,13 @@ async function handleSubmit(payload: EnquiryFormData) {
 <template>
   <div class="min-h-screen bg-ivory-50">
     <template v-if="!submitted">
-      <EnquiryWizard kind="EVENT" @submit="handleSubmit" />
+      <EnquiryWizard
+        kind="EVENT"
+        standalone
+        :submitting="submitting"
+        :external-error="submitError || null"
+        @submit="handleSubmit"
+      />
     </template>
 
     <!-- Success screen -->

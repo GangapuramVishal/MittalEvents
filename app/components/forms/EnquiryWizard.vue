@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref, computed, reactive } from 'vue'
+import { Check } from '@lucide/vue'
 import BaseInput from '~/components/ui/BaseInput.vue'
 import BaseTextarea from '~/components/ui/BaseTextarea.vue'
 import BaseCheckbox from '~/components/ui/BaseCheckbox.vue'
@@ -7,9 +8,25 @@ import BaseButton from '~/components/ui/BaseButton.vue'
 import ChoiceChips from '~/components/ui/ChoiceChips.vue'
 import FormField from '~/components/ui/FormField.vue'
 import FieldError from '~/components/ui/FieldError.vue'
+import { BUDGET_RANGES } from '#shared/constants/enquiry'
+import {
+  nameSchema,
+  phoneSchema,
+  emailSchema,
+  cityVenueSchema,
+  messageSchema,
+  guestCountSchema,
+  normalizeIndianPhone,
+} from '#shared/schemas/enquiry'
 
 interface Props {
   kind?: 'EVENT' | 'GENERAL'
+  /** Full-page mode (e.g. /enquire): adds top clearance for the fixed site header. */
+  standalone?: boolean
+  /** Controlled by the parent, which resets it in a finally block. */
+  submitting?: boolean
+  /** Server-side submission error from the parent, shown above the buttons. */
+  externalError?: string | null
 }
 
 export interface EnquiryFormData {
@@ -30,6 +47,9 @@ export interface EnquiryFormData {
 
 const props = withDefaults(defineProps<Props>(), {
   kind: 'EVENT',
+  standalone: false,
+  submitting: false,
+  externalError: null,
 })
 
 const emit = defineEmits<{
@@ -48,9 +68,16 @@ const services = ref([
   { value: 'festival-celebrations', label: 'Festival Celebrations' },
 ])
 
+const budgetOptions = Object.values(BUDGET_RANGES).map((value) => ({
+  value,
+  label: value,
+}))
+
 // --- Wizard state ---
 const step = ref(1)
-const submitting = ref(false)
+// Set when the user tries to advance/submit with invalid data; field errors
+// are shown only after an attempt and clear live as the field is fixed.
+const attempted = ref(false)
 
 // --- Form state ---
 const form = reactive({
@@ -58,7 +85,7 @@ const form = reactive({
   eventDate: '',
   cityVenue: '',
   guestCount: '',
-  budgetRange: '',
+  budgetRange: null as string | null,
   message: '',
   name: '',
   phone: '',
@@ -67,57 +94,82 @@ const form = reactive({
   honeypot: '',
 })
 
-// --- Step-level error flags (cleared on next attempt) ---
-const errors = reactive({
-  step1: null as string | null,
-  step2: null as string | null,
-  step3: null as string | null,
+const today = new Date().toISOString().split('T')[0] ?? ''
+
+// --- Per-field validation (same shared schemas the API enforces) ---
+const cityVenueError = computed(() => {
+  const r = cityVenueSchema.safeParse(form.cityVenue)
+  return r.success ? null : (r.error.issues[0]?.message ?? 'Invalid value')
 })
 
-const isStep1Valid = computed(() => {
-  return form.cityVenue.trim().length > 0
+const eventDateError = computed(() => {
+  if (!form.eventDate) return null
+  return form.eventDate < today ? 'Event date cannot be in the past.' : null
 })
 
-const isStep2Valid = computed(() => {
-  return form.message.trim().length > 0
+const guestCountError = computed(() => {
+  if (form.guestCount.trim() === '') return null
+  const r = guestCountSchema.safeParse(form.guestCount)
+  return r.success ? null : (r.error.issues[0]?.message ?? 'Invalid value')
 })
 
-const isStep3Valid = computed(() => {
-  if (form.name.trim().length === 0) return false
-  if (form.phone.trim().length === 0) return false
-  if (!form.consent) return false
-  return true
+const messageError = computed(() => {
+  const r = messageSchema.safeParse(form.message)
+  return r.success ? null : (r.error.issues[0]?.message ?? 'Invalid value')
 })
+
+const nameError = computed(() => {
+  const r = nameSchema.safeParse(form.name)
+  return r.success ? null : (r.error.issues[0]?.message ?? 'Invalid value')
+})
+
+const phoneError = computed(() => {
+  const r = phoneSchema.safeParse(form.phone)
+  return r.success ? null : (r.error.issues[0]?.message ?? 'Invalid value')
+})
+
+const emailError = computed(() => {
+  if (form.email.trim() === '') return null
+  const r = emailSchema.safeParse(form.email)
+  return r.success ? null : (r.error.issues[0]?.message ?? 'Invalid value')
+})
+
+const isStep1Valid = computed(() => cityVenueError.value === null && eventDateError.value === null)
+const isStep2Valid = computed(() => messageError.value === null && guestCountError.value === null)
+const isStep3Valid = computed(() =>
+  nameError.value === null
+  && phoneError.value === null
+  && emailError.value === null
+  && form.consent,
+)
 
 const currentStepValid = computed(() => {
   if (step.value === 1) return isStep1Valid.value
   if (step.value === 2) return isStep2Valid.value
-  if (step.value === 3) return isStep3Valid.value
-  return false
+  return isStep3Valid.value
 })
 
 function previousStep() {
-  if (step.value > 1) step.value -= 1
+  if (step.value > 1) {
+    step.value -= 1
+    attempted.value = false
+  }
 }
 
 function nextStep() {
   if (!currentStepValid.value) {
-    if (step.value === 1) errors.step1 = 'Please fill in the city/venue field.'
-    if (step.value === 2) errors.step2 = 'Please write a message describing your event.'
-    if (step.value === 3) errors.step3 = 'Please fill in all required fields and give consent.'
+    attempted.value = true
     return
   }
+  attempted.value = false
   if (step.value < 3) step.value += 1
 }
 
-const today = new Date().toISOString().split('T')[0] ?? ''
-
-async function handleSubmit() {
+function handleSubmit() {
   if (!isStep3Valid.value) {
-    errors.step3 = 'Please fill in all required fields and give consent.'
+    attempted.value = true
     return
   }
-  submitting.value = true
 
   const serviceOpt = services.value.find((s) => s.value === form.service)
   const payload: EnquiryFormData = {
@@ -127,10 +179,11 @@ async function handleSubmit() {
     eventDate: form.eventDate || null,
     cityVenue: form.cityVenue.trim() || null,
     guestCount: form.guestCount.trim() || null,
-    budgetRange: form.budgetRange.trim() || null,
+    budgetRange: form.budgetRange,
     message: form.message.trim() || null,
     name: form.name.trim(),
-    phone: form.phone.trim(),
+    // Normalised to +91XXXXXXXXXX; validated above so this cannot be null.
+    phone: normalizeIndianPhone(form.phone) ?? form.phone.trim(),
     email: form.email.trim() || null,
     consent: form.consent,
     honeypot: form.honeypot,
@@ -142,53 +195,60 @@ async function handleSubmit() {
 const stepLabel = computed(() => {
   if (step.value === 1) return 'Occasion'
   if (step.value === 2) return 'Details'
-  if (step.value === 3) return 'Contact'
-  return ''
+  return 'Contact'
 })
+
+const stepNames = ['Occasion', 'Details', 'Contact']
 </script>
 
 <template>
   <!-- Progress indicator -->
-  <section class="bg-ink-950 py-8 md:py-12 border-b border-white/10 mb-8 md:mb-12">
-    <div class="container mx-auto px-5 md:px-8">
-      <div class="relative h-6 md:h-8 mb-6 md:mb-8 flex items-center">
-        <div
-          v-for="(label, index) in ['Occasion', 'Details', 'Contact']"
-          :key="index"
-          class="flex flex-col items-center relative z-10 w-1/3"
-        >
+  <section
+    class="bg-ink-950 border-b border-white/10"
+    :class="props.standalone ? 'pt-28 pb-10 md:pt-36 md:pb-12' : 'py-8 md:py-12 mb-8 md:mb-12'"
+  >
+    <div class="container mx-auto px-5 md:px-8 max-w-[1240px]">
+      <nav aria-label="Enquiry progress">
+        <ol class="relative flex">
+          <!-- Track between the centres of step 1 and step 3 -->
           <div
-            class="w-8 h-8 rounded-full flex items-center justify-center mb-2 text-sm font-medium font-sans transition-all duration-300"
-            :class="{
-              'bg-gold-500 text-ink-900 border border-gold-500': step >= index + 1,
-              'bg-white text-ink-900 border border-white/10': step === index + 1,
-              'bg-transparent text-stone-400 border border-white/10': step < index + 1,
-            }"
+            aria-hidden="true"
+            class="absolute left-[16.666%] right-[16.666%] top-[15px] h-px bg-white/10"
           >
-            {{ index + 1 }}
+            <div
+              class="h-full bg-gold-gradient transition-all duration-500"
+              :style="{ width: `${(step - 1) * 50}%` }"
+            />
           </div>
-          <span
-            class="text-xs font-sans text-center leading-none"
-            :class="{
-              'text-gold-700 font-medium': step >= index + 1,
-              'text-stone-400': step < index + 1,
-            }"
-
+          <li
+            v-for="(label, index) in stepNames"
+            :key="label"
+            class="relative z-10 flex flex-1 flex-col items-center gap-2"
           >
-            {{ label }}
-          </span>
-        </div>
-        <div v-for="i in [0, 1]" :key="i" class="absolute top-3 h-px w-1/3 z-0">
-          <div
-            class="w-full h-full"
-            :class="{
-              'bg-gold-500': step > i + 1,
-              'bg-white/10': step === i + 1,
-            }"
-          />
-        </div>
-      </div>
-      <p class="text-stone-400 text-sm font-sans">
+            <span
+              class="flex h-8 w-8 items-center justify-center rounded-full border text-sm font-medium font-sans transition-colors duration-300"
+              :aria-current="step === index + 1 ? 'step' : undefined"
+              :class="{
+                'bg-gold-gradient text-ink-900 border-gold-300': step > index + 1 || step === index + 1,
+                'bg-ink-950 text-stone-400 border-white/15': step < index + 1,
+              }"
+            >
+              <Check v-if="step > index + 1" class="h-4 w-4" aria-hidden="true" />
+              <template v-else>{{ index + 1 }}</template>
+            </span>
+            <span
+              class="text-xs font-sans text-center leading-none"
+              :class="{
+                'text-gold-300 font-medium': step >= index + 1,
+                'text-stone-400': step < index + 1,
+              }"
+            >
+              {{ label }}
+            </span>
+          </li>
+        </ol>
+      </nav>
+      <p class="mt-6 text-stone-400 text-sm font-sans" aria-live="polite">
         {{ stepLabel }} • Step {{ step }} of 3
       </p>
     </div>
@@ -206,36 +266,36 @@ const stepLabel = computed(() => {
             v-model="form.service"
             :options="services"
             :show-not-sure-yet="true"
-            :error="step === 1 && !!errors.step1"
+            :disabled="props.submitting"
           />
-          <FieldError v-if="errors.step1" :message="errors.step1" />
         </FormField>
       </template>
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-8">
-        <FormField label="Event date">
+        <FormField label="Event date" html-for="eventDate">
           <BaseInput
+            id="eventDate"
             type="date"
             v-model="form.eventDate"
             :min="today"
-            :disabled="submitting"
+            :disabled="props.submitting"
+            :error="attempted && eventDateError !== null"
             class="w-full"
           />
-          <FieldError
-            v-if="form.eventDate && new Date(form.eventDate) < new Date(today)"
-            message="Event date cannot be in the past."
-          />
+          <FieldError v-if="attempted && eventDateError" :message="eventDateError" />
         </FormField>
 
-        <FormField label="City / venue" required>
+        <FormField label="City / venue" required html-for="cityVenue">
           <BaseInput
+            id="cityVenue"
             v-model="form.cityVenue"
             placeholder="e.g. Hyderabad, Banquet Hall"
-            :disabled="submitting"
-            :error="step === 1 && !!errors.step1"
+            :maxlength="200"
+            :disabled="props.submitting"
+            :error="attempted && cityVenueError !== null"
             class="w-full"
           />
-          <FieldError v-if="errors.step1" :message="errors.step1" />
+          <FieldError v-if="attempted && cityVenueError" :message="cityVenueError" />
         </FormField>
       </div>
 
@@ -243,8 +303,8 @@ const stepLabel = computed(() => {
         <BaseButton
           variant="primary"
           @click="nextStep"
-          :loading="submitting"
-          :disabled="submitting"
+          :loading="props.submitting"
+          :disabled="props.submitting"
         >
           Next <span>→</span>
         </BaseButton>
@@ -257,46 +317,52 @@ const stepLabel = computed(() => {
       <p class="text-stone-600 text-sm mb-8">Help us understand your needs.</p>
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
-        <FormField label="Guest count">
+        <FormField label="Guest count" html-for="guestCount">
           <BaseInput
+            id="guestCount"
             type="number"
             v-model="form.guestCount"
             placeholder="e.g. 150"
-            :disabled="submitting"
+            inputmode="numeric"
+            min="1"
+            :disabled="props.submitting"
+            :error="attempted && guestCountError !== null"
             class="w-full"
           />
+          <FieldError v-if="attempted && guestCountError" :message="guestCountError" />
         </FormField>
 
         <FormField label="Budget range">
-          <BaseInput
+          <ChoiceChips
             v-model="form.budgetRange"
-            placeholder="e.g. ₹2–5 lakh"
-            :disabled="submitting"
-            class="w-full"
+            :options="budgetOptions"
+            :disabled="props.submitting"
           />
         </FormField>
       </div>
 
-      <FormField label="Message" required rows="6">
+      <FormField label="Message" required html-for="message">
         <BaseTextarea
+          id="message"
           v-model="form.message"
           placeholder="Tell us about your event — theme, preferences, anything special."
-          :disabled="submitting"
-          :error="step === 2 && !!errors.step2"
+          :maxlength="800"
+          :disabled="props.submitting"
+          :error="attempted && messageError !== null"
           class="w-full"
         />
-        <FieldError v-if="errors.step2" :message="errors.step2" />
+        <FieldError v-if="attempted && messageError" :message="messageError" />
       </FormField>
 
       <div class="mt-8 flex items-center gap-4 justify-between">
-        <BaseButton variant="secondary" @click="previousStep" :disabled="submitting">
+        <BaseButton variant="secondary" @click="previousStep" :disabled="props.submitting">
           ← Back
         </BaseButton>
         <BaseButton
           variant="primary"
           @click="nextStep"
-          :loading="submitting"
-          :disabled="submitting"
+          :loading="props.submitting"
+          :disabled="props.submitting"
         >
           Next <span>→</span>
         </BaseButton>
@@ -309,65 +375,92 @@ const stepLabel = computed(() => {
       <p class="text-stone-600 text-sm mb-8">How can we reach you?</p>
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
-        <FormField label="Full name" required>
+        <FormField label="Full name" required html-for="name">
           <BaseInput
+            id="name"
             v-model="form.name"
             placeholder="e.g. Priya Sharma"
-            :disabled="submitting"
-            :error="step === 3 && !!errors.step3"
+            autocomplete="name"
+            :maxlength="60"
+            :disabled="props.submitting"
+            :error="attempted && nameError !== null"
             class="w-full"
           />
+          <FieldError v-if="attempted && nameError" :message="nameError" />
         </FormField>
 
-        <FormField label="Phone" required>
+        <FormField label="Phone" required html-for="phone">
           <BaseInput
+            id="phone"
             type="tel"
             v-model="form.phone"
-            placeholder="+91 90000 00000"
-            :disabled="submitting"
-            :error="step === 3 && !!errors.step3"
+            placeholder="+91 98765 43210"
+            autocomplete="tel"
+            inputmode="tel"
+            :maxlength="20"
+            :disabled="props.submitting"
+            :error="attempted && phoneError !== null"
             class="w-full"
           />
+          <FieldError v-if="attempted && phoneError" :message="phoneError" />
         </FormField>
       </div>
 
-      <FormField label="Email" autocomplete="email">
+      <FormField label="Email" html-for="email">
         <BaseInput
+          id="email"
           type="email"
           v-model="form.email"
           placeholder="you@example.com"
-          :disabled="submitting"
-          :error="step === 3 && !!errors.step3"
+          autocomplete="email"
+          inputmode="email"
+          :maxlength="254"
+          :disabled="props.submitting"
+          :error="attempted && emailError !== null"
           class="w-full"
         />
+        <FieldError v-if="attempted && emailError" :message="emailError" />
       </FormField>
 
-      <div class="mb-8">
+      <div class="mt-6 mb-8">
         <BaseCheckbox
           v-model="form.consent"
           id="consent"
           label="I agree to be contacted on WhatsApp or phone regarding my enquiry."
           required
-          :error="step === 3 && !!errors.step3"
+          :error="attempted && !form.consent"
         />
-        <FieldError v-if="errors.step3" :message="errors.step3" />
+        <FieldError
+          v-if="attempted && !form.consent"
+          message="Please agree to be contacted about your enquiry."
+        />
       </div>
 
-      <div class="mb-8 hidden">
+      <div class="mb-8 hidden" aria-hidden="true">
         <input
-          type="hidden"
+          type="text"
           name="honeypot"
+          tabindex="-1"
+          autocomplete="off"
           v-model="form.honeypot"
           class="hidden"
         />
       </div>
 
+      <p
+        v-if="props.externalError"
+        class="mb-6 text-sm font-sans text-danger"
+        role="alert"
+      >
+        {{ props.externalError }}
+      </p>
+
       <div class="flex items-center justify-between gap-4">
-        <BaseButton variant="secondary" @click="previousStep" :disabled="submitting">
+        <BaseButton variant="secondary" @click="previousStep" :disabled="props.submitting">
           ← Back
         </BaseButton>
-        <BaseButton variant="primary" @click="handleSubmit" :loading="submitting" :disabled="submitting">
-          {{ submitting ? 'Submitting…' : 'Submit Enquiry' }}
+        <BaseButton variant="primary" @click="handleSubmit" :loading="props.submitting" :disabled="props.submitting">
+          {{ props.submitting ? 'Submitting…' : 'Submit Enquiry' }}
         </BaseButton>
       </div>
     </section>

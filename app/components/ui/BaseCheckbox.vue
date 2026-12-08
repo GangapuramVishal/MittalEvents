@@ -24,9 +24,11 @@ function onChange(event: Event) {
 </script>
 
 <template>
+  <!-- The 44px touch target lives on the label (clickable area); the box
+       itself stays a compact 18px. Never put min-h/min-w on the input. -->
   <label
     :for="props.id"
-    class="inline-flex items-start gap-3 cursor-pointer select-none"
+    class="inline-flex min-h-[44px] items-center gap-3 cursor-pointer select-none rounded-[2px] focus-within:outline-2 focus-within:outline-gold-500 focus-within:outline-offset-2"
     :class="props.disabled ? 'opacity-50 cursor-not-allowed' : ''"
   >
     <input
@@ -36,13 +38,12 @@ function onChange(event: Event) {
       :checked="props.modelValue"
       :disabled="props.disabled"
       :required="props.required"
-      class="mt-0.5 h-5 w-5 min-h-[44px] min-w-[44px] rounded-[2px] border-ivory-200
-             text-gold-500 focus:ring-gold-500 focus:ring-offset-0 cursor-pointer
-             disabled:cursor-not-allowed"
-      :class="props.error ? 'border-danger' : ''"
+      class="h-[18px] w-[18px] shrink-0 cursor-pointer rounded-[2px]
+             focus:outline-none disabled:cursor-not-allowed"
+      :class="props.error ? 'accent-danger' : 'accent-gold-600'"
       @change="onChange"
     />
-    <span v-if="props.label" class="text-sm text-ink-800">{{ props.label }}</span>
+    <span v-if="props.label" class="text-sm text-ink-800 leading-snug">{{ props.label }}</span>
     <slot v-else />
   </label>
 </template>
