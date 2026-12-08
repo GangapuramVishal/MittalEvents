@@ -354,7 +354,7 @@ async function main() {
       facebookUrl: 'https://facebook.com/mittalevents',
       youtubeUrl: 'https://youtube.com/@mittalevents',
       whatsappDefaultMessage:
-        'Hi Mittal Events, I would like to enquire about planning an event.',
+        "Hi Mittal Events, I'd like to plan an event.",
       enquiryAutoReplyDays: 1,
       gaMeasurementId: null,
       gscVerification: null,
@@ -380,7 +380,7 @@ async function main() {
       facebookUrl: 'https://facebook.com/mittalevents',
       youtubeUrl: 'https://youtube.com/@mittalevents',
       whatsappDefaultMessage:
-        'Hi Mittal Events, I would like to enquire about planning an event.',
+        "Hi Mittal Events, I'd like to plan an event.",
       enquiryAutoReplyDays: 1,
       gaMeasurementId: null,
       gscVerification: null,

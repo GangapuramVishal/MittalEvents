@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import BaseButton from '~/components/ui/BaseButton.vue'
 import SectionHeading from '~/components/ui/SectionHeading.vue'
+import { buildWhatsAppUrl, resolveWhatsAppNumber } from '~~/server/utils/whatsapp'
 
 interface Props {
   settings: import('#shared/types').SiteSetting | null
@@ -17,13 +18,12 @@ const primaryCta = computed(() =>
   props.blocks['home.cta.primaryCta']?.value ?? 'Plan Your Event',
 )
 
-const whatsappHref = computed(() => {
-  const digits = (props.settings?.whatsappNumbers?.[0]?.number || '').replace(/\D/g, '')
-  if (!digits) return ''
-  const message =
-    props.settings?.whatsappDefaultMessage || "Hi Mittal Events, I'd like to plan an event."
-  return `https://wa.me/${digits}?text=${encodeURIComponent(message)}`
-})
+const whatsappHref = computed(() =>
+  buildWhatsAppUrl(
+    resolveWhatsAppNumber(props.settings),
+    props.settings?.whatsappDefaultMessage ?? '',
+  ),
+)
 </script>
 
 <template>

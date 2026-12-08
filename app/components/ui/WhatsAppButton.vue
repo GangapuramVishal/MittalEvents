@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { buildWhatsAppUrl } from '~~/server/utils/whatsapp'
 
 interface Props {
   digits?: string
@@ -10,14 +11,9 @@ interface Props {
 
 const props = defineProps<Props>()
 
-const defaultMessage = 'Hi Mittal Events, I would like to plan an event.'
-
-const href = computed(() => {
-  const digits = (props.digits || '').replace(/\D/g, '')
-  if (!digits) return ''
-  const text = props.message || defaultMessage
-  return `https://wa.me/${digits}?text=${encodeURIComponent(text)}`
-})
+// Number and message come from site_settings via the layout — nothing is
+// hardcoded here. buildWhatsAppUrl strips non-digits and encodes the text.
+const href = computed(() => buildWhatsAppUrl(props.digits ?? '', props.message ?? ''))
 </script>
 
 <template>

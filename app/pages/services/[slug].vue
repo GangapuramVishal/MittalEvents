@@ -6,9 +6,16 @@ import { useContent } from '~/composables/useContent'
 import BaseButton from '~/components/ui/BaseButton.vue'
 import EyebrowLabel from '~/components/ui/EyebrowLabel.vue'
 import SectionHeading from '~/components/ui/SectionHeading.vue'
+import { useSiteSettings } from '~/composables/useSiteSettings'
+import {
+  buildServiceWhatsAppMessage,
+  buildWhatsAppUrl,
+  resolveWhatsAppNumber,
+} from '~~/server/utils/whatsapp'
 
 const route = useRoute()
 const { blocks } = useContent()
+const { settings } = useSiteSettings()
 
 const { data: serviceData, pending: servicePending, error: serviceError } = useFetch<{ success: boolean; data: ServiceDetail }>(
   () => `/api/services/${route.params.slug}`,
@@ -23,6 +30,16 @@ const { data: portfolioData } = useFetch<{ success: boolean; data: { id: string;
 const service = computed(() => serviceData.value?.data ?? null)
 const portfolio = computed(() => portfolioData.value?.data ?? [])
 const notFound = computed(() => !servicePending.value && !serviceError.value && !service.value)
+
+// WhatsApp CTA: number from site_settings, service name from the DB record
+// (URL-encoded by buildWhatsAppUrl).
+const whatsappHref = computed(() => {
+  if (!service.value) return ''
+  return buildWhatsAppUrl(
+    resolveWhatsAppNumber(settings.value),
+    buildServiceWhatsAppMessage(service.value.name),
+  )
+})
 </script>
 
 <template>
@@ -130,6 +147,17 @@ const notFound = computed(() => !servicePending.value && !serviceError.value && 
           <div class="pt-8 border-t border-ivory-200">
             <BaseButton as="a" :href="`/enquire?service=${service!.slug}`" variant="primary" class="w-full">
               Plan This Event
+            </BaseButton>
+            <BaseButton
+              v-if="whatsappHref"
+              as="a"
+              :href="whatsappHref"
+              variant="whatsapp"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="w-full mt-3"
+            >
+              Chat on WhatsApp
             </BaseButton>
           </div>
         </div>
