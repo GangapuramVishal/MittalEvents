@@ -6,15 +6,16 @@ import WhatsAppButton from '~/components/ui/WhatsAppButton.vue'
 import { useSiteSettings } from '~/composables/useSiteSettings'
 import { useContent } from '~/composables/useContent'
 import { useServices } from '~/composables/useServices'
+import { resolveWhatsAppNumber } from '~~/server/utils/whatsapp'
 
 const { settings } = useSiteSettings()
 const { blocks } = useContent()
 const { services } = useServices()
 
-const whatsappDigits = computed(() => {
-  return (settings.value?.whatsappNumbers?.[0]?.number || '').replace(/\D/g, '')
-})
-const whatsappMessage = computed(() => settings.value?.whatsappDefaultMessage || undefined)
+// Floating button: first WhatsApp number (or primary phone) + the default
+// message — both from site_settings, never hardcoded.
+const whatsappNumber = computed(() => resolveWhatsAppNumber(settings.value))
+const whatsappMessage = computed(() => settings.value?.whatsappDefaultMessage ?? '')
 </script>
 
 <template>
@@ -24,6 +25,6 @@ const whatsappMessage = computed(() => settings.value?.whatsappDefaultMessage ||
       <slot />
     </main>
     <SiteFooter :settings="settings" :blocks="blocks" :services="services" />
-    <WhatsAppButton :digits="whatsappDigits" :message="whatsappMessage" />
+    <WhatsAppButton :digits="whatsappNumber" :message="whatsappMessage" />
   </div>
 </template>
