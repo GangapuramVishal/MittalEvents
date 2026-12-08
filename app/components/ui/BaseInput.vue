@@ -10,6 +10,9 @@ interface Props {
   autocomplete?: string
   ariaLabel?: string
   error?: boolean
+  inputmode?: 'search' | 'email' | 'url' | 'decimal' | 'numeric' | 'text' | 'none' | 'tel'
+  min?: string
+  maxlength?: number
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -37,6 +40,9 @@ function onInput(event: Event) {
     :disabled="props.disabled"
     :required="props.required"
     :autocomplete="props.autocomplete"
+    :inputmode="props.inputmode"
+    :min="props.min"
+    :maxlength="props.maxlength"
     :aria-label="props.ariaLabel"
     :aria="props.error ? 'true' : undefined"
     class="w-full rounded-[2px] border bg-ivory-50 px-3 py-2 text-sm text-ink-800 placeholder:text-stone-400

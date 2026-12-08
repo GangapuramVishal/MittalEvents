@@ -131,3 +131,11 @@ export interface ContentBlockData {
 }
 
 export type ContentBlockMap = Record<string, ContentBlockData>
+
+/** Current signed-in admin, as returned by GET /api/admin/me. */
+export interface AdminMe {
+  id: string
+  email: string
+  name: string
+  role: 'ADMIN' | 'EDITOR'
+}

@@ -163,10 +163,12 @@ async function handleSubmit(payload: EnquiryFormData) {
           {{ contactEyebrow }}
         </SectionHeading>
         <GoldRule class="mx-auto mb-12 w-20" />
-        <EnquiryWizard kind="GENERAL" @submit="handleSubmit" />
-        <p v-if="submitError" class="text-danger text-center mt-4 text-sm" role="alert">
-          {{ submitError }}
-        </p>
+        <EnquiryWizard
+          kind="GENERAL"
+          :submitting="submitting"
+          :external-error="submitError || null"
+          @submit="handleSubmit"
+        />
       </div>
     </section>
 

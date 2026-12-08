@@ -146,10 +146,16 @@
 
 <script setup lang="ts">
 import { ref } from 'vue'
+import type { AdminMe } from '#shared/types'
 
 const sidebarOpen = ref(false)
 
-function logout() {
-  // Logout logic will be wired in REQ-013
+async function logout() {
+  // Clear the cached /api/admin/me result (set by the admin middleware)
+  // so the next sign-in re-verifies the role.
+  const cached = useState<{ userId: string; me: AdminMe } | null>('admin-me', () => null)
+  cached.value = null
+  await useSupabaseClient().auth.signOut()
+  await navigateTo('/auth/login')
 }
 </script>
