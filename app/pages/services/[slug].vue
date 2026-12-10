@@ -7,6 +7,13 @@ import BaseButton from '~/components/ui/BaseButton.vue'
 import EyebrowLabel from '~/components/ui/EyebrowLabel.vue'
 import SectionHeading from '~/components/ui/SectionHeading.vue'
 import { useSiteSettings } from '~/composables/useSiteSettings'
+import { useSeo } from '~/composables/useSeo'
+import {
+  buildBreadcrumbSchema,
+  buildServiceSchema,
+  resolveSiteUrl,
+  useStructuredData,
+} from '~/composables/useStructuredData'
 import {
   buildServiceWhatsAppMessage,
   buildWhatsAppUrl,
@@ -17,7 +24,7 @@ const route = useRoute()
 const { blocks } = useContent()
 const { settings } = useSiteSettings()
 
-const { data: serviceData, pending: servicePending, error: serviceError } = useFetch<{ success: boolean; data: ServiceDetail }>(
+const { data: serviceData, pending: servicePending } = useFetch<{ success: boolean; data: ServiceDetail }>(
   () => `/api/services/${route.params.slug}`,
   { server: true },
 )
@@ -29,7 +36,9 @@ const { data: portfolioData } = useFetch<{ success: boolean; data: { id: string;
 
 const service = computed(() => serviceData.value?.data ?? null)
 const portfolio = computed(() => portfolioData.value?.data ?? [])
-const notFound = computed(() => !servicePending.value && !serviceError.value && !service.value)
+// A failed fetch (unknown slug -> API 404) also renders not-found, so the
+// page always has exactly one h1 instead of an empty hero (REQ-019).
+const notFound = computed(() => !servicePending.value && !service.value)
 
 // WhatsApp CTA: number from site_settings, service name from the DB record
 // (URL-encoded by buildWhatsAppUrl).
@@ -40,6 +49,46 @@ const whatsappHref = computed(() => {
     buildServiceWhatsAppMessage(service.value.name),
   )
 })
+
+// REQ-019: seoTitle/seoDescription when set, else service name + short
+// description. OG image is the service hero image when present.
+useSeo({
+  title: computed(() => service.value?.seoTitle?.trim() || service.value?.name || null),
+  description: computed(() =>
+    service.value?.seoDescription?.trim()
+    || service.value?.shortDescription?.trim()
+    || service.value?.tagline?.trim()
+    || undefined,
+  ),
+  path: `/services/${String(route.params.slug ?? '')}`,
+  image: computed(() => service.value?.heroImageUrl || null),
+  imageAlt: computed(() => service.value?.name || null),
+})
+
+const siteUrl = resolveSiteUrl()
+useStructuredData(computed(() => (service.value
+  ? buildBreadcrumbSchema([
+      { name: settings.value?.businessName?.trim() || 'Home', path: '/' },
+      { name: 'Services', path: '/services' },
+      { name: service.value.name, path: `/services/${service.value.slug}` },
+    ], siteUrl)
+  : null)))
+useStructuredData(computed(() => (service.value
+  ? buildServiceSchema(service.value, settings.value, siteUrl)
+  : null)))
+
+// Exactly one h1: the hero shows it when there is no hero image; when a
+// hero image is present the main heading below becomes the h1 instead.
+// Sidebar/capability headings shift one level with it so no level is skipped.
+const mainHeadingTag = computed<'h1' | 'h2'>(() =>
+  service.value?.heroImageUrl ? 'h1' : 'h2',
+)
+const sidebarHeadingTag = computed<'h2' | 'h3'>(() =>
+  service.value?.heroImageUrl ? 'h2' : 'h3',
+)
+const capabilityHeadingTag = computed<'h3' | 'h4'>(() =>
+  service.value?.heroImageUrl ? 'h3' : 'h4',
+)
 </script>
 
 <template>
@@ -67,6 +116,8 @@ const whatsappHref = computed(() => {
         :src="service.heroImageUrl"
         :alt="service.name"
         format="webp"
+        width="1600"
+        height="900"
         class="w-full h-full object-cover"
         sizes="(max-width: 768px) 100vw, 50vw"
       />
@@ -87,7 +138,7 @@ const whatsappHref = computed(() => {
         <!-- Main content: 8 cols -->
         <div class="lg:col-span-8">
           <EyebrowLabel>{{ service?.name }}</EyebrowLabel>
-          <SectionHeading class="mt-4 mb-6">{{ service?.name }}</SectionHeading>
+          <SectionHeading :as="mainHeadingTag" class="mt-4 mb-6">{{ service?.name }}</SectionHeading>
           <p v-if="service?.tagline" class="text-lg md:text-xl text-gold-700 font-medium mb-8">
             {{ service.tagline }}
           </p>
@@ -102,7 +153,7 @@ const whatsappHref = computed(() => {
           <!-- Related capabilities -->
           <div class="mb-12">
             <EyebrowLabel>{{ blocks['home.capabilities.heading']?.value ?? 'Capabilities' }}</EyebrowLabel>
-            <SectionHeading class="mt-4 mb-6" as="h3">{{ blocks['home.capabilities.heading']?.value ?? 'Capabilities' }}</SectionHeading>
+            <SectionHeading class="mt-4 mb-6" :as="sidebarHeadingTag">{{ blocks['home.capabilities.heading']?.value ?? 'Capabilities' }}</SectionHeading>
             <ul class="space-y-4">
               <li
                 v-for="cap in service?.capabilities ?? []"
@@ -113,7 +164,7 @@ const whatsappHref = computed(() => {
                   <component :is="resolveIcon(cap.icon)" class="h-4 w-4" aria-hidden="true" />
                 </div>
                 <div>
-                  <h4 class="font-medium text-ink-900">{{ cap.title }}</h4>
+                  <component :is="capabilityHeadingTag" class="font-medium text-ink-900">{{ cap.title }}</component>
                   <p class="text-sm text-stone-600">{{ cap.description }}</p>
                 </div>
               </li>
@@ -123,7 +174,7 @@ const whatsappHref = computed(() => {
           <!-- Filtered portfolio gallery -->
           <div v-if="portfolio.length > 0" class="mb-12">
             <EyebrowLabel>Featured Work</EyebrowLabel>
-            <SectionHeading class="mt-4 mb-6" as="h3">Related Events</SectionHeading>
+            <SectionHeading class="mt-4 mb-6" :as="sidebarHeadingTag">Related Events</SectionHeading>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <NuxtLink
                 v-for="item in portfolio.slice(0, 6)"
@@ -136,6 +187,8 @@ const whatsappHref = computed(() => {
                   :src="item.coverImageUrl || undefined"
                   :alt="item.title || 'Mittal Events portfolio'"
                   format="webp"
+                  width="800"
+                  height="1000"
                   class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
                   loading="lazy"
                 />

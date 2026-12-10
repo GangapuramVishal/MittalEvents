@@ -10,6 +10,13 @@ import BaseButton from '~/components/ui/BaseButton.vue'
 import EmptyState from '~/components/ui/EmptyState.vue'
 import PortfolioCard from '~/components/portfolio/PortfolioCard.vue'
 import PortfolioFilter from '~/components/portfolio/PortfolioFilter.vue'
+import { useSeo } from '~/composables/useSeo'
+import { useSiteSettings } from '~/composables/useSiteSettings'
+import {
+  buildBreadcrumbSchema,
+  resolveSiteUrl,
+  useStructuredData,
+} from '~/composables/useStructuredData'
 
 const route = useRoute()
 const router = useRouter()
@@ -39,6 +46,19 @@ const intro = computed(
     blocks.value['portfolio.index.intro']?.value ??
     'A selection of genuine celebrations we have planned and executed.',
 )
+
+// REQ-019: meta + breadcrumb. First heading promoted h2 -> h1 below.
+const { settings } = useSiteSettings()
+useSeo({
+  title: computed(() => heading.value),
+  description: computed(() => intro.value),
+  path: '/portfolio',
+})
+const siteUrl = resolveSiteUrl()
+useStructuredData(computed(() => buildBreadcrumbSchema([
+  { name: settings.value?.businessName?.trim() || 'Home', path: '/' },
+  { name: heading.value, path: '/portfolio' },
+], siteUrl)))
 
 const emptyTitle = computed(
   () => blocks.value['portfolio.index.empty.title']?.value ?? 'Our work is launching soon',
@@ -70,7 +90,7 @@ function changePage(next: number) {
       <div class="container mx-auto px-5 md:px-8">
         <div class="mb-12 text-center">
           <EyebrowLabel>{{ eyebrow }}</EyebrowLabel>
-          <SectionHeading class="mt-4">{{ heading }}</SectionHeading>
+          <SectionHeading as="h1" class="mt-4">{{ heading }}</SectionHeading>
           <p v-if="intro" class="mt-6 text-lg md:text-xl text-stone-600 leading-relaxed max-w-2xl mx-auto">
             {{ intro }}
           </p>

@@ -8,6 +8,7 @@ import BaseButton from '~/components/ui/BaseButton.vue'
 import EyebrowLabel from '~/components/ui/EyebrowLabel.vue'
 import SectionHeading from '~/components/ui/SectionHeading.vue'
 import GoldRule from '~/components/ui/GoldRule.vue'
+import { useSeo } from '~/composables/useSeo'
 
 const { blocks } = useContent()
 const { achievements } = useAchievements()
@@ -16,6 +17,15 @@ const { capabilities } = useCapabilities()
 const heroHeading = computed(() =>
   blocks.value['about.hero.heading']?.value ?? 'Our Story',
 )
+
+// REQ-019: DB-driven meta (content blocks), branded default OG image.
+useSeo({
+  title: heroHeading,
+  description: computed(() =>
+    blocks.value['about.hero.subheading']?.value?.trim() || undefined,
+  ),
+  path: '/about',
+})
 const heroSubheading = computed(() =>
   blocks.value['about.hero.subheading']?.value ??
     'Three friends. One dream. Every celebration, extraordinary.',

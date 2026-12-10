@@ -7,13 +7,26 @@ import BaseButton from '~/components/ui/BaseButton.vue'
 import EyebrowLabel from '~/components/ui/EyebrowLabel.vue'
 import SectionHeading from '~/components/ui/SectionHeading.vue'
 import BaseLightbox from '~/components/ui/BaseLightbox.vue'
+import { useSeo } from '~/composables/useSeo'
+import { useSiteSettings } from '~/composables/useSiteSettings'
+import {
+  buildBreadcrumbSchema,
+  buildImageGallerySchema,
+  resolveSiteUrl,
+  useStructuredData,
+} from '~/composables/useStructuredData'
 
 const route = useRoute()
 const { blocks } = useContent()
+const { settings } = useSiteSettings()
 
-const { event, pending, notFound } = usePortfolioDetail(
+const { event, pending, notFound, error } = usePortfolioDetail(
   route.params.slug as string,
 )
+
+// A failed fetch (e.g. unknown slug -> API 404) must render the not-found
+// state too — otherwise the page is blank with no h1 (REQ-019 heading rule).
+const showNotFound = computed(() => notFound.value || !!error.value)
 
 const lightbox = ref(false)
 const lightboxSrc = ref('')
@@ -38,10 +51,44 @@ function enquireHref() {
     ? `/enquire?service=${encodeURIComponent(eventData.value.service?.slug ?? '')}`
     : '/enquire'
 }
+
+/** Plain-text meta description from DB copy (summary, else stripped description). */
+const metaDescription = computed(() => {
+  const summary = eventData.value?.summary?.trim()
+  if (summary) return summary
+  const raw = eventData.value?.description
+    ?.replace(/<[^>]*>/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+  if (!raw) return undefined
+  return raw.length > 160 ? `${raw.slice(0, 157).trimEnd()}...` : raw
+})
+
+// REQ-019: title/summary-derived meta; OG image is the genuine cover image.
+// ImageGallery is emitted only when genuine images exist (builder returns null otherwise).
+useSeo({
+  title: computed(() => eventData.value?.title || null),
+  description: metaDescription,
+  path: `/portfolio/${String(route.params.slug ?? '')}`,
+  image: computed(() => eventData.value?.coverImageUrl || null),
+  imageAlt: computed(() => eventData.value?.title || null),
+})
+
+const siteUrl = resolveSiteUrl()
+useStructuredData(computed(() => (eventData.value
+  ? buildBreadcrumbSchema([
+      { name: settings.value?.businessName?.trim() || 'Home', path: '/' },
+      { name: 'Portfolio', path: '/portfolio' },
+      { name: eventData.value.title, path: `/portfolio/${eventData.value.slug}` },
+    ], siteUrl)
+  : null)))
+useStructuredData(computed(() => (eventData.value
+  ? buildImageGallerySchema(eventData.value, siteUrl)
+  : null)))
 </script>
 
 <template>
-  <div v-if="notFound" class="min-h-[600px] flex items-center justify-center">
+  <div v-if="showNotFound" class="min-h-[600px] flex items-center justify-center">
     <div class="text-center">
       <h1 class="font-display text-2xl md:text-4xl text-ink-900">Event not found</h1>
       <NuxtLink to="/portfolio" class="mt-4 inline-block text-gold-600 hover:text-gold-500 transition-colors">
@@ -65,6 +112,8 @@ function enquireHref() {
         :src="eventData.coverImageUrl"
         :alt="eventData.title || 'Mittal Events event'"
         format="webp"
+        width="1600"
+        height="900"
         class="w-full h-full object-cover"
       />
     </div>
@@ -74,7 +123,7 @@ function enquireHref() {
         <!-- Main content: 8 cols -->
         <div class="lg:col-span-8">
           <EyebrowLabel>{{ eyebrow }}</EyebrowLabel>
-          <SectionHeading class="mt-4 mb-6">{{ heading }}</SectionHeading>
+          <SectionHeading as="h1" class="mt-4 mb-6">{{ heading }}</SectionHeading>
 
           <p v-if="eventData.summary" class="text-lg md:text-xl text-stone-600 leading-relaxed">
             {{ eventData.summary }}
@@ -94,7 +143,7 @@ function enquireHref() {
           <!-- Image gallery -->
           <div v-if="eventData.images.length > 0" class="mb-12">
             <EyebrowLabel>Gallery</EyebrowLabel>
-            <SectionHeading class="mt-4 mb-6" as="h3">Images &amp; Videos</SectionHeading>
+            <SectionHeading class="mt-4 mb-6" as="h2">Images &amp; Videos</SectionHeading>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div
                 v-for="image in eventData.images"
@@ -119,6 +168,8 @@ function enquireHref() {
                     :src="image.url"
                     :alt="image.caption || eventData.title"
                     format="webp"
+                    width="800"
+                    height="600"
                     class="w-full h-full object-cover"
                     loading="lazy"
                   />

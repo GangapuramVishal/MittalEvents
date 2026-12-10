@@ -24,6 +24,24 @@ const { capabilities } = useCapabilities()
 const { events } = usePortfolio()
 const { achievements } = useAchievements()
 const { testimonials } = useTestimonials()
+
+// REQ-019: DB-driven meta. Review markup is emitted only when genuine
+// published testimonials exist (testimonials is empty otherwise).
+useSeo({
+  title: computed(() => {
+    const name = settings.value?.businessName?.trim()
+    const tagline = blocks.value['home.hero.tagline']?.value?.trim() || settings.value?.tagline?.trim()
+    if (!name) return null
+    return tagline ? `${name} — ${tagline}` : name
+  }),
+  description: computed(() =>
+    blocks.value['home.hero.subheading']?.value?.trim()
+    || settings.value?.serviceArea?.trim()
+    || undefined,
+  ),
+  path: '/',
+  testimonials: computed(() => testimonials.value),
+})
 </script>
 
 <template>
