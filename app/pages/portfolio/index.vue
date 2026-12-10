@@ -7,6 +7,7 @@ import EyebrowLabel from '~/components/ui/EyebrowLabel.vue'
 import SectionHeading from '~/components/ui/SectionHeading.vue'
 import BasePagination from '~/components/ui/BasePagination.vue'
 import BaseButton from '~/components/ui/BaseButton.vue'
+import BaseSkeleton from '~/components/ui/BaseSkeleton.vue'
 import EmptyState from '~/components/ui/EmptyState.vue'
 import PortfolioCard from '~/components/portfolio/PortfolioCard.vue'
 import PortfolioFilter from '~/components/portfolio/PortfolioFilter.vue'
@@ -102,7 +103,7 @@ function changePage(next: number) {
 
         <!-- Skeleton grid while loading -->
         <div v-if="pending" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          <div v-for="n in 9" :key="n" class="aspect-[4/5] animate-pulse bg-ivory-100 rounded-[2px]" />
+          <BaseSkeleton v-for="n in 9" :key="n" variant="card" />
         </div>
 
         <!-- Error state -->

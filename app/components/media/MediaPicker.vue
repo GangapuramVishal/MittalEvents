@@ -5,6 +5,7 @@ import type { MediaAsset } from '#shared/types'
 import BaseButton from '~/components/ui/BaseButton.vue'
 import BaseInput from '~/components/ui/BaseInput.vue'
 import BasePagination from '~/components/ui/BasePagination.vue'
+import BaseSkeleton from '~/components/ui/BaseSkeleton.vue'
 import EmptyState from '~/components/ui/EmptyState.vue'
 import FieldError from '~/components/ui/FieldError.vue'
 import FormField from '~/components/ui/FormField.vue'
@@ -151,11 +152,7 @@ onMounted(loadMedia)
       aria-busy="true"
       aria-label="Loading media"
     >
-      <div
-        v-for="n in 8"
-        :key="n"
-        class="aspect-square animate-pulse rounded-[2px] bg-ivory-100"
-      />
+      <BaseSkeleton v-for="n in 8" :key="n" variant="square" />
     </div>
 
     <!-- Grid -->

@@ -141,12 +141,16 @@
         <slot />
       </div>
     </main>
+    <OfflineBanner />
+    <ToastHost />
   </div>
 </template>
 
 <script setup lang="ts">
 import { ref } from 'vue'
 import type { AdminMe } from '#shared/types'
+import OfflineBanner from '~/components/layout/OfflineBanner.vue'
+import ToastHost from '~/components/ui/ToastHost.vue'
 
 const sidebarOpen = ref(false)
 

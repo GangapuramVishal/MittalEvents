@@ -54,7 +54,7 @@ const classes = computed(() => {
     :href="props.href"
     :class="classes"
     :disabled="props.disabled || props.loading"
-    aria-busy="props.loading"
+    :aria-busy="props.loading"
     @click="emit('click', $event)"
   >
     <span v-if="props.loading" class="flex items-center gap-2">
