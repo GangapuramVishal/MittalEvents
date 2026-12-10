@@ -2,6 +2,8 @@
 import { computed } from 'vue'
 import SiteHeader from '~/components/layout/SiteHeader.vue'
 import SiteFooter from '~/components/layout/SiteFooter.vue'
+import OfflineBanner from '~/components/layout/OfflineBanner.vue'
+import ToastHost from '~/components/ui/ToastHost.vue'
 import WhatsAppButton from '~/components/ui/WhatsAppButton.vue'
 import { useSiteSettings } from '~/composables/useSiteSettings'
 import { useContent } from '~/composables/useContent'
@@ -26,5 +28,7 @@ const whatsappMessage = computed(() => settings.value?.whatsappDefaultMessage ??
     </main>
     <SiteFooter :settings="settings" :blocks="blocks" :services="services" />
     <WhatsAppButton :digits="whatsappNumber" :message="whatsappMessage" />
+    <OfflineBanner />
+    <ToastHost />
   </div>
 </template>

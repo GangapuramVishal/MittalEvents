@@ -6,6 +6,9 @@ import BaseInput from '~/components/ui/BaseInput.vue'
 import BaseSkeleton from '~/components/ui/BaseSkeleton.vue'
 import BaseTextarea from '~/components/ui/BaseTextarea.vue'
 import FormField from '~/components/ui/FormField.vue'
+import { useToast } from '~/composables/useToast'
+
+const { success: toastSuccess, error: toastError } = useToast()
 
 definePageMeta({
   layout: 'admin',
@@ -141,8 +144,10 @@ async function saveSettings() {
     })
     applySettings(response.data)
     saveSuccess.value = 'Settings saved. Changes are live on the website.'
+    toastSuccess('Settings saved', 'Changes are live on the website.')
   } catch (err) {
     saveError.value = apiErrorMessage(err, 'Settings could not be saved. Please try again.')
+    toastError('Settings could not be saved', saveError.value)
   } finally {
     saving.value = false
   }

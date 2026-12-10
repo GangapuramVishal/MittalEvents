@@ -13,9 +13,11 @@ import {
   resolveWhatsAppNumber,
 } from '~~/server/utils/whatsapp'
 import { useSeo } from '~/composables/useSeo'
+import { useToast } from '~/composables/useToast'
 
 const { settings } = useSiteSettings()
 const { blocks } = useContent()
+const { error: toastError } = useToast()
 
 const contactEyebrow = computed(() =>
   blocks.value['contact.heading']?.value ?? 'Get in Touch'
@@ -95,6 +97,7 @@ async function handleSubmit(payload: EnquiryFormData) {
     if (!response.ok) {
       const result = await response.json().catch(() => null)
       submitError.value = result?.error || `Submission failed (${response.status})`
+      toastError('Could not send your enquiry', submitError.value)
       return
     }
 
@@ -108,6 +111,7 @@ async function handleSubmit(payload: EnquiryFormData) {
     }
   } catch (error) {
     submitError.value = 'Network error. Please try again.'
+    toastError('Could not send your enquiry', submitError.value)
   } finally {
     submitting.value = false
   }

@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 
 interface Props {
-  variant?: 'circle' | 'rect' | 'text' | 'heading'
+  variant?: 'circle' | 'rect' | 'text' | 'heading' | 'card' | 'square'
   lines?: number
   width?: string
 }
@@ -26,6 +26,12 @@ const skeletonClass = computed(() => {
   }
   if (props.variant === 'heading') {
     return `${baseClass} h-16 w-full my-3`
+  }
+  if (props.variant === 'card') {
+    return `${baseClass} w-full aspect-[4/5]`
+  }
+  if (props.variant === 'square') {
+    return `${baseClass} w-full aspect-square`
   }
   // default rect
   return `${baseClass} h-8 w-full my-2`

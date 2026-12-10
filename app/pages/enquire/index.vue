@@ -10,8 +10,10 @@ import {
   resolveWhatsAppNumber,
 } from '~~/server/utils/whatsapp'
 import { useSeo } from '~/composables/useSeo'
+import { useToast } from '~/composables/useToast'
 
 const { settings } = useSiteSettings()
+const { error: toastError } = useToast()
 
 // REQ-019: DB-driven meta (service area / tagline fallbacks via useSeo).
 useSeo({
@@ -49,6 +51,7 @@ async function handleSubmit(payload: EnquiryFormData) {
     if (!response.ok) {
       const result = await response.json().catch(() => null)
       submitError.value = result?.error || `Submission failed (${response.status})`
+      toastError('Could not send your enquiry', submitError.value)
       return
     }
 
@@ -62,6 +65,7 @@ async function handleSubmit(payload: EnquiryFormData) {
     }
   } catch (error) {
     submitError.value = 'Network error. Please try again.'
+    toastError('Could not send your enquiry', submitError.value)
   } finally {
     submitting.value = false
   }

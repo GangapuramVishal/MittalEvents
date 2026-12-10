@@ -4,6 +4,7 @@ import type { PortfolioEventDetail } from '#shared/types'
 import { usePortfolioDetail } from '~/composables/usePortfolio'
 import { useContent } from '~/composables/useContent'
 import BaseButton from '~/components/ui/BaseButton.vue'
+import BaseSkeleton from '~/components/ui/BaseSkeleton.vue'
 import EyebrowLabel from '~/components/ui/EyebrowLabel.vue'
 import SectionHeading from '~/components/ui/SectionHeading.vue'
 import BaseLightbox from '~/components/ui/BaseLightbox.vue'
@@ -97,12 +98,11 @@ useStructuredData(computed(() => (eventData.value
     </div>
   </div>
 
-  <section v-else-if="pending" class="min-h-[600px] flex items-center justify-center">
-    <div class="text-center">
-      <div class="h-16 w-full max-w-md mx-auto mb-4 animate-pulse bg-ivory-100 rounded-[2px]" />
-      <div class="h-6 w-1/3 mx-auto mb-2 animate-pulse bg-ivory-100 rounded-[2px]" />
-      <div class="h-6 w-1/2 mx-auto animate-pulse bg-ivory-100 rounded-[2px]" />
-    </div>
+  <section v-else-if="pending" class="container mx-auto px-5 md:px-8 py-20 md:py-32" aria-busy="true" aria-label="Loading event">
+    <BaseSkeleton variant="heading" width="45%" />
+    <BaseSkeleton variant="rect" width="80%" />
+    <BaseSkeleton variant="rect" width="65%" />
+    <BaseSkeleton variant="rect" width="70%" />
   </section>
 
   <section v-else-if="eventData" class="relative overflow-hidden">
