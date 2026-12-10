@@ -68,7 +68,7 @@ export const guestCountSchema = z
   .transform(val => String(Number(val)))
 
 /** Optional trimmed string: accepts null/undefined/'' (what the wizard sends for empty fields). */
-function optionalText(max?: number) {
+export function optionalText(max?: number) {
   return z
     .union([z.string(), z.null(), z.undefined()])
     .optional()
@@ -166,3 +166,19 @@ export const enquirySchema = z.object({
 })
 
 export type EnquirySchema = z.infer<typeof enquirySchema>
+
+/**
+ * Admin enquiry update (REQ-016): status change + admin notes.
+ * Used by PUT /api/admin/enquiries/[id] (server) and the admin detail
+ * page (client). Transition legality is enforced server-side against
+ * ENQUIRY_STATUS_TRANSITIONS; this schema only checks shape.
+ */
+export const adminEnquiryUpdateSchema = z.object({
+  status: z.enum(
+    ['NEW', 'CONTACTED', 'QUOTATION_SENT', 'FINALISED', 'COMPLETED', 'LOST'],
+    { message: 'Invalid enquiry status' },
+  ),
+  adminNotes: optionalText(2000),
+})
+
+export type AdminEnquiryUpdate = z.infer<typeof adminEnquiryUpdateSchema>

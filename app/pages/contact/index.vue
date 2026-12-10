@@ -12,6 +12,7 @@ import {
   buildWhatsAppUrl,
   resolveWhatsAppNumber,
 } from '~~/server/utils/whatsapp'
+import { useSeo } from '~/composables/useSeo'
 
 const { settings } = useSiteSettings()
 const { blocks } = useContent()
@@ -19,6 +20,17 @@ const { blocks } = useContent()
 const contactEyebrow = computed(() =>
   blocks.value['contact.heading']?.value ?? 'Get in Touch'
 )
+
+// REQ-019: DB-driven meta. First heading promoted h2 -> h1 below.
+useSeo({
+  title: contactEyebrow,
+  description: computed(() =>
+    blocks.value['contact.note']?.value?.trim()
+    || settings.value?.serviceArea?.trim()
+    || undefined,
+  ),
+  path: '/contact',
+})
 const contactNote = computed(() => blocks.value['contact.note']?.value)
 
 const formattedAddress = computed(() => {
@@ -108,7 +120,7 @@ async function handleSubmit(payload: EnquiryFormData) {
     <section class="bg-ink-950 py-12 md:py-16 border-b border-white/10">
       <div class="container mx-auto px-5 md:px-8">
         <div class="max-w-2xl mx-auto text-center">
-          <SectionHeading as="h2" tone="light" class="mb-6">
+          <SectionHeading as="h1" tone="light" class="mb-6">
             {{ contactEyebrow }}
           </SectionHeading>
           <GoldRule class="mx-auto mb-12 w-20" />

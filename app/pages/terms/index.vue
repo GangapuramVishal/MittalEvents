@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import { useContent } from '~/composables/useContent'
 import SectionHeading from '~/components/ui/SectionHeading.vue'
 import GoldRule from '~/components/ui/GoldRule.vue'
+import { useSeo } from '~/composables/useSeo'
 
 const { blocks } = useContent()
 
@@ -12,6 +13,18 @@ const title = computed(() =>
 const body = computed(() =>
   blocks.value['legal.terms.body']?.value ?? '',
 )
+
+// REQ-019: title from the legal content block; description is plain text
+// derived from the body when present (useSeo/settings fallback otherwise).
+useSeo({
+  title,
+  description: computed(() => {
+    const text = body.value.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim()
+    if (!text) return undefined
+    return text.length > 160 ? `${text.slice(0, 157).trimEnd()}...` : text
+  }),
+  path: '/terms',
+})
 </script>
 
 <template>

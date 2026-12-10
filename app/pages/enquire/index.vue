@@ -9,8 +9,16 @@ import {
   buildWhatsAppUrl,
   resolveWhatsAppNumber,
 } from '~~/server/utils/whatsapp'
+import { useSeo } from '~/composables/useSeo'
 
 const { settings } = useSiteSettings()
+
+// REQ-019: DB-driven meta (service area / tagline fallbacks via useSeo).
+useSeo({
+  title: 'Plan Your Event',
+  description: computed(() => settings.value?.serviceArea?.trim() || undefined),
+  path: '/enquire',
+})
 
 const reference = ref('')
 const submitted = ref(false)
@@ -62,6 +70,9 @@ async function handleSubmit(payload: EnquiryFormData) {
 
 <template>
   <div class="min-h-screen bg-ivory-50">
+    <!-- REQ-019: the wizard's step headings are h2, so the page needs its
+         own h1. Visually hidden to avoid redesigning the wizard header. -->
+    <h1 class="sr-only">Plan Your Event</h1>
     <template v-if="!submitted">
       <EnquiryWizard
         kind="EVENT"

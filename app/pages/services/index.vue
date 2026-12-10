@@ -8,6 +8,12 @@ import EyebrowLabel from '~/components/ui/EyebrowLabel.vue'
 import SectionHeading from '~/components/ui/SectionHeading.vue'
 import CtaBand from '~/components/home/CtaBand.vue'
 import { resolveIcon } from '~/components/home/iconMap'
+import { useSeo } from '~/composables/useSeo'
+import {
+  buildBreadcrumbSchema,
+  resolveSiteUrl,
+  useStructuredData,
+} from '~/composables/useStructuredData'
 
 const { services } = useServices()
 const { capabilities } = useCapabilities()
@@ -19,6 +25,18 @@ const heading = computed(() => blocks.value['services.index.heading']?.value ?? 
 const intro = computed(() => blocks.value['services.index.intro']?.value ?? 'Every celebration is unique. We plan and execute each occasion end to end — from concept to the final celebration.')
 const capEyebrow = computed(() => blocks.value['home.capabilities.eyebrow']?.value ?? 'What We Offer')
 const capHeading = computed(() => blocks.value['home.capabilities.heading']?.value ?? 'Our Capabilities')
+
+// REQ-019: meta + breadcrumb. First heading promoted h2 -> h1 (one h1 per page).
+useSeo({
+  title: computed(() => heading.value),
+  description: computed(() => intro.value),
+  path: '/services',
+})
+const siteUrl = resolveSiteUrl()
+useStructuredData(computed(() => buildBreadcrumbSchema([
+  { name: settings.value?.businessName?.trim() || 'Home', path: '/' },
+  { name: heading.value, path: '/services' },
+], siteUrl)))
 </script>
 
 <template>
@@ -28,7 +46,7 @@ const capHeading = computed(() => blocks.value['home.capabilities.heading']?.val
       <div class="container mx-auto px-5 md:px-8">
         <div class="mb-16 text-center">
           <EyebrowLabel>{{ eyebrow }}</EyebrowLabel>
-          <SectionHeading class="mt-4">{{ heading }}</SectionHeading>
+          <SectionHeading as="h1" class="mt-4">{{ heading }}</SectionHeading>
           <p v-if="intro" class="mt-6 text-lg md:text-xl text-stone-600 leading-relaxed max-w-2xl mx-auto">
             {{ intro }}
           </p>
@@ -45,9 +63,9 @@ const capHeading = computed(() => blocks.value['home.capabilities.heading']?.val
             <div class="h-14 w-14 flex items-center justify-center rounded-[2px] border border-ivory-200 text-gold-500 mb-5 group-hover:border-gold-400 transition-colors">
               <component :is="resolveIcon(svc.icon)" class="h-7 w-7" aria-hidden="true" />
             </div>
-            <h3 class="font-display text-xl font-medium leading-snug text-ink-900 group-hover:text-gold-700 transition-colors">
+            <h2 class="font-display text-xl font-medium leading-snug text-ink-900 group-hover:text-gold-700 transition-colors">
               {{ svc.name }}
-            </h3>
+            </h2>
             <p class="mt-3 text-sm leading-relaxed text-stone-600 line-clamp-3 flex-1">
               {{ svc.shortDescription }}
             </p>

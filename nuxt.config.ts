@@ -24,6 +24,34 @@ export default defineNuxtConfig({
     name: 'Mittal Events',
   },
 
+  // Public runtime config (REQ-019). Env wins; DB values (site_settings)
+  // take precedence over these for ga/gsc at render time (REQ-020 loads GA4).
+  runtimeConfig: {
+    public: {
+      siteUrl: '',
+      gaMeasurementId: '',
+      gscVerification: '',
+    },
+  },
+
+  sitemap: {
+    // Dynamic, DB-driven sources (REQ-019): active services + portfolio.
+    // Inactive/hidden rows are filtered server-side in each source handler.
+    // 60s matches the public-page SWR rhythm (steering §14).
+    cacheMaxAgeSeconds: 60,
+    sources: [
+      '/api/__sitemap__/services',
+      '/api/__sitemap__/portfolio',
+    ],
+    // Admin, auth and the dev brand audit page must never be crawled/listed.
+    exclude: [
+      '/admin/**',
+      '/auth/**',
+      '/_/**',
+      '/api/**',
+    ],
+  },
+
   routeRules: {
     '/': { swr: 60 },
     '/services/**': { swr: 60 },
