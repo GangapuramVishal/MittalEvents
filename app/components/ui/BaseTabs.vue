@@ -24,10 +24,10 @@ const activeIndex = computed(
 
 function tabClasses(index: number): string {
   const base =
-    'flex-1 items-center justify-center rounded-[2px] px-4 py-2 text-sm font-medium font-sans text-ink-700'
+    'flex min-h-[44px] flex-1 items-center justify-center rounded-[2px] px-4 py-2 text-sm font-medium font-sans text-ink-700 focus-visible:outline-2 focus-visible:outline-gold-500 focus-visible:outline-offset-2'
 
   if (activeIndex.value === index) {
-    return `${base} text-gold-600 border-b border-gold-300 bg-gold-50`
+    return `${base} text-gold-800 border-b border-gold-300 bg-gold-50`
   }
   return base
 }
@@ -35,10 +35,12 @@ function tabClasses(index: number): string {
 
 <template>
   <div class="rounded-[2px] bg-ivory-50 overflow-hidden font-sans">
-    <div class="flex">
+    <div class="flex" role="tablist">
       <button
         v-for="(opt, index) in props.options"
         :key="opt.value"
+        role="tab"
+        :aria-selected="activeIndex === index"
         :class="tabClasses(index)"
         :disabled="props.disabled?.(opt.value)"
         @click="emit('update:modelValue', opt.value)"

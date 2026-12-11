@@ -146,7 +146,7 @@ const heroDarkGradient =
             <h3 class="font-display text-xl font-medium leading-snug text-ink-900 mb-1">
               {{ founder.name }}
             </h3>
-            <span class="text-xs uppercase tracking-[0.24em] text-stone-500 font-medium mb-4 block">
+            <span class="text-xs uppercase tracking-[0.24em] text-stone-600 font-medium mb-4 block">
               {{ founder.role }}
             </span>
             <p
@@ -210,7 +210,7 @@ const heroDarkGradient =
             :key="cap.id"
             class="group flex flex-col items-center rounded-[2px] border border-ivory-200 bg-white p-8 hover:border-gold-500 transition-colors duration-300"
           >
-            <div class="h-12 w-12 flex items-center justify-center rounded-[2px] border border-ivory-200 text-gold-500 mb-5 group-hover:border-gold-400 transition-colors">
+            <div class="h-12 w-12 flex items-center justify-center rounded-[2px] border border-ivory-200 text-gold-700 mb-5 group-hover:border-gold-400 transition-colors">
               <component :is="resolveIcon(cap.icon)" class="h-6 w-6" aria-hidden="true" />
             </div>
             <h3 class="font-display text-lg font-medium leading-snug text-ink-900 mb-3 text-center">
@@ -225,7 +225,7 @@ const heroDarkGradient =
         <div class="mt-16 text-center">
           <NuxtLink
             to="/services"
-            class="inline-flex items-center gap-2 text-sm font-medium font-sans text-gold-600 hover:text-gold-800 hover:letter-spacing-[0.02em] transition-all duration-300"
+            class="inline-flex min-h-[44px] items-center gap-2 text-sm font-medium font-sans text-gold-800 hover:text-gold-800 hover:letter-spacing-[0.02em] transition-all duration-300 focus-visible:outline-2 focus-visible:outline-gold-500 focus-visible:outline-offset-2"
           >
             {{ capLinkLabel }} <span>→</span>
           </NuxtLink>

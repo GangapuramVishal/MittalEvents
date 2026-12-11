@@ -31,7 +31,7 @@ const heading = computed(() => props.blocks['home.services.heading']?.value ?? '
           class="group flex flex-col rounded-[2px] border border-ivory-200 bg-white p-6 hover:border-gold-500 hover:-translate-y-[2px] transition-all duration-300"
           :aria-label="`Service: ${service.name}`"
         >
-          <div class="h-12 w-12 flex items-center justify-center rounded-[2px] border border-ivory-200 text-gold-500 group-hover:border-gold-400 transition-colors">
+          <div class="h-12 w-12 flex items-center justify-center rounded-[2px] border border-ivory-200 text-gold-700 group-hover:border-gold-400 transition-colors">
             <component :is="resolveIcon(service.icon)" class="h-6 w-6" aria-hidden="true" />
           </div>
           <h3 class="mt-4 font-display text-lg font-medium leading-snug text-ink-900 group-hover:text-gold-700 transition-colors">
@@ -46,7 +46,7 @@ const heading = computed(() => props.blocks['home.services.heading']?.value ?? '
       <div class="mt-12 text-center">
         <NuxtLink
           to="/services"
-          class="inline-flex items-center gap-2 text-sm font-medium uppercase tracking-widest text-gold-700 hover:text-gold-600 transition-colors"
+          class="inline-flex min-h-[44px] items-center gap-2 text-sm font-medium uppercase tracking-widest text-gold-700 hover:text-gold-800 transition-colors focus-visible:outline-2 focus-visible:outline-gold-500 focus-visible:outline-offset-2"
         >
           View all services
           <span aria-hidden="true">&rarr;</span>

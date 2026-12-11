@@ -16,7 +16,12 @@ export function useServices() {
   }, { server: true })
 
   const services = computed(() => {
-    if (pending.value || error.value) return []
+    // No pending gate (REQ-022): gating on `pending` made the client's
+    // first render [] while SSR had the fetched list, hydrating the
+    // footer service <ul> with a children mismatch. SSR-transferred
+    // data is present on both sides, so render it whenever available.
+    void pending
+    void error
     const d = servicesData.value
     return (d && d.success && d.data) ? d.data : []
   })

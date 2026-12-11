@@ -4,9 +4,11 @@ import type { PortfolioEventSummary } from '#shared/types'
 
 interface Props {
   event: PortfolioEventSummary
+  // Card sits directly under the portfolio index h1 (default h2, no skip).
+  headingAs?: 'h2' | 'h3'
 }
 
-const props = defineProps<Props>()
+const props = withDefaults(defineProps<Props>(), { headingAs: 'h2' })
 
 const eventTypeLabel = computed(() => props.event.service?.name ?? null)
 </script>
@@ -21,6 +23,8 @@ const eventTypeLabel = computed(() => props.event.service?.name ?? null)
       :src="props.event.coverImageUrl || undefined"
       :alt="props.event.title || 'Mittal Events portfolio'"
       format="webp"
+      width="800"
+      height="1000"
       class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
       loading="lazy"
       sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
@@ -32,9 +36,9 @@ const eventTypeLabel = computed(() => props.event.service?.name ?? null)
           {{ eventTypeLabel }}
         </span>
       </div>
-      <h3 class="font-display text-lg font-medium text-ivory-100 leading-snug">
+      <component :is="props.headingAs" class="font-display text-lg font-medium text-ivory-100 leading-snug">
         {{ props.event.title }}
-      </h3>
+      </component>
       <p v-if="props.event.city" class="mt-1 text-sm text-gold-300">{{ props.event.city }}</p>
     </div>
   </NuxtLink>

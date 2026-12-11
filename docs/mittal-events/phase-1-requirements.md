@@ -703,7 +703,7 @@ Step 18  REQ-018 Admin Settings                                    [x]
 Step 19  REQ-019 SEO, Structured Data & Sitemap                    [x]
 Step 20  REQ-020 Analytics (GA4 + Search Console)                  [x]
 Step 21  REQ-021 Error Handling, Loading & Empty States            [x]
-Step 22  REQ-022 Mobile Responsiveness & Accessibility             [ ]
+Step 22  REQ-022 Mobile Responsiveness & Accessibility             [x]
 Step 23  REQ-023 Security Hardening                                [ ]
 Step 24  REQ-024 Deployment & Launch Checklist                     [ ]
 ```

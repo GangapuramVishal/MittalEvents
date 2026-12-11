@@ -8,10 +8,12 @@ const props = defineProps<Props>()
 
 const classes = computed(() => {
   const base = 'block font-sans text-xs font-medium uppercase'
+  // Light tone: gold-600 is 3.12:1 on ivory (REQ-022 contrast audit);
+  // gold-800 is 7.05:1. Dark tone gold-300 on ink is 12.23:1.
   const tone =
     props.tone === 'dark'
       ? 'text-gold-300'
-      : 'text-gold-600'
+      : 'text-gold-800'
   return `${base} ${tone}`
 })
 </script>

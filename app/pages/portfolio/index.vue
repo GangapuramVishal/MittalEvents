@@ -108,13 +108,13 @@ function changePage(next: number) {
 
         <!-- Error state -->
         <div v-else-if="error" class="min-h-[400px] flex flex-col items-center justify-center px-4 text-center">
-          <h3 class="font-display text-xl text-ink-900">We could not load our work right now.</h3>
+          <h2 class="font-display text-xl text-ink-900">We could not load our work right now.</h2>
           <p class="mt-2 text-stone-600">Please check your connection and try again.</p>
         </div>
 
         <!-- Zero-data state: honest coming-soon message, no fabricated events -->
         <div v-else-if="events.length === 0" class="py-24">
-          <EmptyState :title="emptyTitle" :description="emptyDescription">
+          <EmptyState as="h2" :title="emptyTitle" :description="emptyDescription">
             <template #actions>
               <BaseButton as="a" href="/enquire" variant="primary">
                 Enquire Now

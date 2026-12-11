@@ -23,7 +23,7 @@ function isActive(service: string | null) {
     <button
       type="button"
       :class="[
-        'inline-flex items-center rounded-[2px] border px-3 py-1.5 text-sm font-medium font-sans transition-colors',
+        'inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[2px] border px-3 py-1.5 text-sm font-medium font-sans transition-colors focus-visible:outline-2 focus-visible:outline-gold-500 focus-visible:outline-offset-2',
         isActive(null)
           ? 'bg-gold-gradient text-ink-900 border-gold-300'
           : 'bg-transparent text-ink-800 border-ivory-200 hover:border-gold-500 hover:text-gold-700',
@@ -37,7 +37,7 @@ function isActive(service: string | null) {
       v-for="svc in props.services"
       :key="svc.id"
       :class="[
-        'inline-flex items-center rounded-[2px] border px-3 py-1.5 text-sm font-medium font-sans transition-colors',
+        'inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[2px] border px-3 py-1.5 text-sm font-medium font-sans transition-colors focus-visible:outline-2 focus-visible:outline-gold-500 focus-visible:outline-offset-2',
         isActive(svc.slug)
           ? 'bg-gold-gradient text-ink-900 border-gold-300'
           : 'bg-transparent text-ink-800 border-ivory-200 hover:border-gold-500 hover:text-gold-700',

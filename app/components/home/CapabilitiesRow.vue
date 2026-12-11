@@ -29,7 +29,7 @@ const heading = computed(() => props.blocks['home.capabilities.heading']?.value 
           :key="cap.id"
           class="rounded-[2px] border border-ivory-200 bg-white p-6 hover:border-gold-500 transition-colors duration-300"
         >
-          <div class="h-12 w-12 flex items-center justify-center rounded-[2px] border border-ivory-200 text-gold-500">
+          <div class="h-12 w-12 flex items-center justify-center rounded-[2px] border border-ivory-200 text-gold-700">
             <component :is="resolveIcon(cap.icon)" class="h-6 w-6" aria-hidden="true" />
           </div>
           <h3 class="mt-4 font-display text-lg font-medium leading-snug text-ink-900">

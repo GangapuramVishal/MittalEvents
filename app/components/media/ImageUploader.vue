@@ -221,7 +221,7 @@ onBeforeUnmount(clearPreview)
       <p class="text-sm font-medium text-ink-800">
         Drag an image here, or <span class="text-gold-700 underline underline-offset-2">browse</span>
       </p>
-      <p class="text-xs text-stone-500">JPG, PNG or WebP Â· maximum 10 MB</p>
+      <p class="text-xs text-stone-600">JPG, PNG or WebP Â· maximum 10 MB</p>
     </div>
 
     <input
@@ -264,7 +264,7 @@ onBeforeUnmount(clearPreview)
       <div class="flex items-start justify-between gap-3 px-4 py-3">
         <div class="min-w-0">
           <p class="truncate text-sm font-medium text-ink-800">{{ shownFileName }}</p>
-          <p class="text-xs text-stone-500">{{ shownFileSize }}</p>
+          <p class="text-xs text-stone-600">{{ shownFileSize }}</p>
         </div>
         <button
           type="button"
@@ -309,7 +309,7 @@ onBeforeUnmount(clearPreview)
               :style="{ width: `${progress}%` }"
             />
           </div>
-          <p class="mt-1.5 text-xs text-stone-500">Uploadingâ€¦ {{ progress }}%</p>
+          <p class="mt-1.5 text-xs text-stone-600">Uploadingâ€¦ {{ progress }}%</p>
         </div>
 
         <div v-if="selectedFile" class="mt-4 flex flex-wrap gap-2">

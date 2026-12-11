@@ -9,6 +9,10 @@ interface Props {
   type?: 'button' | 'submit' | 'reset'
   as?: 'button' | 'a'
   href?: string
+  // 'dark' adapts the secondary (outline) variant for ink backgrounds
+  // (hero CTA): gold-700 outline text is 4.69:1 on ivory but only
+  // ~3.5:1 on ink-950, while gold-300 is 12.23:1 there (REQ-022).
+  tone?: 'light' | 'dark'
 }
 
 const props = defineProps<Props>()
@@ -28,22 +32,27 @@ const classes = computed(() => {
       'bg-gold-gradient text-ink-900 border-gold-300 hover:brightness-110 ' +
       'active:translate-y-[1px]',
     secondary:
-      'bg-transparent border-gold-600 text-gold-600 hover:bg-gold-50/50 ' +
+      'bg-transparent border-gold-700 text-gold-700 hover:bg-gold-50/50 ' +
       'hover:border-gold-500 hover:text-gold-800',
     ghost:
-      'bg-transparent border-transparent text-ink-800 hover:text-gold-600 ' +
+      'bg-transparent border-transparent text-ink-800 hover:text-gold-700 ' +
       'hover:letter-spacing-[0.02em]',
     whatsapp:
-      'bg-whatsapp text-white border-transparent hover:bg-[#1EB255] active:translate-y-[1px]',
+      'bg-whatsapp text-ink-900 border-transparent hover:brightness-110 active:translate-y-[1px]',
   }
 
   const sizes: Record<string, string> = {
-    sm: 'min-h-[40px] min-w-[40px] px-3 py-1.5 text-xs',
+    sm: 'min-h-[44px] min-w-[44px] px-3 py-1.5 text-xs',
     md: 'min-h-[44px] min-w-[44px] px-4 py-2 text-sm',
     lg: 'min-h-[52px] min-w-[52px] px-6 py-2.5 text-base',
   }
 
-  return `${base} ${variants[props.variant ?? 'primary']} ${sizes[props.size ?? 'md']}`
+  const variantClass =
+    props.variant === 'secondary' && props.tone === 'dark'
+      ? 'bg-transparent border-gold-300 text-gold-300 hover:bg-white/10 hover:border-gold-200 hover:text-gold-200'
+      : variants[props.variant ?? 'primary']
+
+  return `${base} ${variantClass} ${sizes[props.size ?? 'md']}`
 })
 </script>
 

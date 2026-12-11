@@ -123,7 +123,7 @@ onMounted(loadMedia)
     <FormField label="Search media by file name" html-for="media-picker-search">
       <div class="relative">
         <Search
-          class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400"
+          class="pointer-events-none absolute left-3 top-3.5 h-4 w-4 text-stone-600"
           aria-hidden="true"
         />
         <BaseInput
@@ -227,7 +227,7 @@ onMounted(loadMedia)
       </div>
     </div>
 
-    <p v-if="total > 0" class="mt-3 text-xs text-stone-500">
+    <p v-if="total > 0" class="mt-3 text-xs text-stone-600">
       {{ total }} uploaded {{ total === 1 ? 'image' : 'images' }}
     </p>
   </div>

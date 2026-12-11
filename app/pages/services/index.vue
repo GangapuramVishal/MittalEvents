@@ -60,7 +60,7 @@ useStructuredData(computed(() => buildBreadcrumbSchema([
             class="group flex flex-col rounded-[2px] border border-ivory-200 bg-white p-8 hover:border-gold-500 hover:-translate-y-[2px] transition-all duration-300"
             :aria-label="`Service: ${svc.name}`"
           >
-            <div class="h-14 w-14 flex items-center justify-center rounded-[2px] border border-ivory-200 text-gold-500 mb-5 group-hover:border-gold-400 transition-colors">
+            <div class="h-14 w-14 flex items-center justify-center rounded-[2px] border border-ivory-200 text-gold-700 mb-5 group-hover:border-gold-400 transition-colors">
               <component :is="resolveIcon(svc.icon)" class="h-7 w-7" aria-hidden="true" />
             </div>
             <h2 class="font-display text-xl font-medium leading-snug text-ink-900 group-hover:text-gold-700 transition-colors">
@@ -87,7 +87,7 @@ useStructuredData(computed(() => buildBreadcrumbSchema([
             :key="cap.id"
             class="rounded-[2px] border border-ivory-200 bg-white p-8 hover:border-gold-500 transition-colors duration-300"
           >
-            <div class="h-12 w-12 flex items-center justify-center rounded-[2px] border border-ivory-200 text-gold-500 mb-5">
+            <div class="h-12 w-12 flex items-center justify-center rounded-[2px] border border-ivory-200 text-gold-700 mb-5">
               <component :is="resolveIcon(cap.icon)" class="h-6 w-6" aria-hidden="true" />
             </div>
             <h3 class="font-display text-lg font-medium leading-snug text-ink-900">{{ cap.title }}</h3>

@@ -47,7 +47,7 @@ const role = computed(() => (props.variant === 'error' ? 'alert' : 'status'))
     </div>
     <button
       type="button"
-      class="ml-2 shrink-0 rounded-[2px] p-1.5 text-white/80 hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-white focus-visible:outline-offset-1"
+      class="ml-2 inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-[2px] p-1.5 text-white/80 hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-white focus-visible:outline-offset-1"
       aria-label="Dismiss notification"
       @click="emit('close')"
     >
