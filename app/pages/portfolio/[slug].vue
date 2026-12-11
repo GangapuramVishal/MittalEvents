@@ -92,7 +92,7 @@ useStructuredData(computed(() => (eventData.value
   <div v-if="showNotFound" class="min-h-[600px] flex items-center justify-center">
     <div class="text-center">
       <h1 class="font-display text-2xl md:text-4xl text-ink-900">Event not found</h1>
-      <NuxtLink to="/portfolio" class="mt-4 inline-block text-gold-600 hover:text-gold-500 transition-colors">
+      <NuxtLink to="/portfolio" class="mt-4 inline-flex min-h-[44px] items-center text-gold-700 hover:text-gold-800 transition-colors focus-visible:outline-2 focus-visible:outline-gold-500 focus-visible:outline-offset-2">
         Browse our portfolio
       </NuxtLink>
     </div>

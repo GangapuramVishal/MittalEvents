@@ -54,7 +54,7 @@ const secondaryCta = computed(() =>
           <BaseButton as="a" href="/enquire" variant="primary" size="lg">
             {{ primaryCta }}
           </BaseButton>
-          <BaseButton as="a" href="/services" variant="secondary" size="lg">
+          <BaseButton as="a" href="/services" variant="secondary" tone="dark" size="lg">
             {{ secondaryCta }}
           </BaseButton>
         </div>

@@ -34,7 +34,7 @@ function select(value: string | null) {
 
 function chipClasses(selected: boolean): string {
   const base =
-    'inline-flex items-center rounded-[2px] border px-3 py-1.5 text-sm font-medium font-sans transition-colors duration-200 cursor-pointer select-none'
+    'inline-flex min-h-[44px] items-center rounded-[2px] border px-3 py-1.5 text-sm font-medium font-sans transition-colors duration-200 cursor-pointer select-none focus-visible:outline-2 focus-visible:outline-gold-500 focus-visible:outline-offset-2'
   if (selected) return `${base} border-gold-500 bg-gold-50 text-gold-700`
   if (props.error) return `${base} border-danger text-danger`
   if (props.disabled) return `${base} border-stone-300 bg-stone-50 text-stone-400 cursor-not-allowed`
@@ -49,6 +49,7 @@ function chipClasses(selected: boolean): string {
         type="button"
         :class="chipClasses(props.modelValue === null)"
         :disabled="props.disabled"
+        :aria-pressed="props.modelValue === null"
         @click="select(null)"
       >
         Not sure yet
@@ -60,6 +61,7 @@ function chipClasses(selected: boolean): string {
       type="button"
       :class="chipClasses(isSelected(option.value))"
       :disabled="props.disabled"
+      :aria-pressed="isSelected(option.value)"
       @click="select(option.value)"
     >
       {{ option.label }}

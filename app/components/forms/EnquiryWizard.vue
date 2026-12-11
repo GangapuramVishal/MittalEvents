@@ -254,7 +254,8 @@ const stepNames = ['Occasion', 'Details', 'Contact']
     </div>
   </section>
 
-  <main class="container mx-auto px-5 md:px-8 py-12 md:py-20 max-w-2xl">
+  <!-- div, not main: pages already provide the main landmark (REQ-022). -->
+  <div class="container mx-auto px-5 md:px-8 py-12 md:py-20 max-w-2xl">
     <!-- Step 1: Occasion -->
     <section v-if="step === 1" class="mb-12">
       <h2 class="font-display text-2xl md:text-3xl text-ink-900 mb-2">Occasion</h2>
@@ -464,5 +465,5 @@ const stepNames = ['Occasion', 'Details', 'Contact']
         </BaseButton>
       </div>
     </section>
-  </main>
+  </div>
 </template>

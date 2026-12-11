@@ -35,8 +35,10 @@ const heading = computed(() => props.blocks['home.featured.heading']?.value ?? '
             :src="event.coverImageUrl || undefined"
             :alt="event.title || 'Mittal Events portfolio'"
             format="webp"
+            width="800"
+            height="1000"
             loading="lazy"
-            class="aspect-[4/5] object-cover transition-transform duration-500 group-hover:scale-[1.02]"
+            class="aspect-[4/5] w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
           />
           <div class="absolute inset-0 bg-gradient-to-t from-ink-950/80 via-ink-900/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-4">
             <div class="w-full">
@@ -50,7 +52,7 @@ const heading = computed(() => props.blocks['home.featured.heading']?.value ?? '
       <div class="mt-12 text-center">
         <NuxtLink
           to="/portfolio"
-          class="inline-flex items-center gap-2 text-sm font-medium uppercase tracking-widest text-gold-700 hover:text-gold-600 transition-colors"
+          class="inline-flex min-h-[44px] items-center gap-2 text-sm font-medium uppercase tracking-widest text-gold-700 hover:text-gold-800 transition-colors focus-visible:outline-2 focus-visible:outline-gold-500 focus-visible:outline-offset-2"
         >
           View all work
           <span aria-hidden="true">&rarr;</span>

@@ -103,7 +103,7 @@ const capabilityHeadingTag = computed<'h3' | 'h4'>(() =>
   <div v-else-if="notFound" class="min-h-[600px] flex items-center justify-center">
     <div class="text-center">
       <h1 class="font-display text-2xl md:text-4xl text-ink-900">Service not found</h1>
-      <NuxtLink to="/services" class="mt-4 inline-block text-gold-600 hover:text-gold-500 transition-colors">
+      <NuxtLink to="/services" class="mt-4 inline-flex min-h-[44px] items-center text-gold-700 hover:text-gold-800 transition-colors focus-visible:outline-2 focus-visible:outline-gold-500 focus-visible:outline-offset-2">
         Browse all services
       </NuxtLink>
     </div>
@@ -160,7 +160,7 @@ const capabilityHeadingTag = computed<'h3' | 'h4'>(() =>
                 :key="cap.id"
                 class="flex items-start gap-3 rounded-[2px] border border-ivory-200 p-4 hover:border-gold-500 transition-colors"
               >
-                <div class="h-8 w-8 flex-shrink-0 flex items-center justify-center rounded-[2px] border border-ivory-200 text-gold-500 mt-0.5">
+                <div class="h-8 w-8 flex-shrink-0 flex items-center justify-center rounded-[2px] border border-ivory-200 text-gold-700 mt-0.5">
                   <component :is="resolveIcon(cap.icon)" class="h-4 w-4" aria-hidden="true" />
                 </div>
                 <div>

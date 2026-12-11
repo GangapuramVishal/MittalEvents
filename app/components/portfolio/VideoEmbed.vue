@@ -45,6 +45,8 @@ function play() {
         :src="props.poster"
         :alt="`${props.title ?? 'Video'} thumbnail`"
         format="webp"
+        width="1280"
+        height="720"
         class="w-full h-full object-cover"
       />
       <div v-else class="w-full h-full flex items-center justify-center bg-ivory-200">

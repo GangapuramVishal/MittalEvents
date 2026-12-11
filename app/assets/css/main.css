@@ -88,7 +88,13 @@ body {
   outline-offset: 2px;
 }
 
-/* Reduced motion */
+/* Reduced motion (steering §2): disable transforms, keep opacity.
+   Tailwind v4 translate/scale/rotate utilities use the CSS `translate`,
+   `scale` and `rotate` properties, so disabling those properties —
+   alongside near-zero transition/animation durations — turns off every
+   hover lift, scale and reveal movement. Layout centering in this
+   codebase no longer depends on transform utilities (OfflineBanner,
+   MediaPicker icon position themselves without them). */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -97,6 +103,10 @@ body {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+    translate: none !important;
+    scale: none !important;
+    rotate: none !important;
+    transform: none !important;
   }
 }
 

@@ -33,7 +33,7 @@ const heading = computed(() => props.blocks['home.testimonials.heading']?.value 
             <span
               v-for="n in t.rating"
               :key="n"
-              class="text-gold-500"
+              class="text-gold-700"
               aria-hidden="true"
             >&#9733;</span>
           </div>

@@ -19,6 +19,13 @@ export default defineNuxtConfig({
 
   css: ['~/assets/css/main.css'],
 
+  // lang="en" on <html> (REQ-022: Lighthouse html-has-lang audit).
+  app: {
+    head: {
+      htmlAttrs: { lang: 'en' },
+    },
+  },
+
   site: {
     url: 'https://mittalevents.in',
     name: 'Mittal Events',

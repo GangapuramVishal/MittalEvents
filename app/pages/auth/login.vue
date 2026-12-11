@@ -51,11 +51,12 @@ async function onSubmit() {
   <div class="w-full overflow-hidden rounded-[2px] border border-ivory-200 bg-white">
     <div class="h-[3px] bg-gold-gradient" aria-hidden="true" />
     <div class="p-8">
-      <!-- Wordmark: typographic until a transparent SVG logo exists -->
-      <div class="flex items-center gap-2">
+      <!-- Logo: transparent gold mark + MITTAL EVENTS wordmark -->
+      <div class="flex items-center gap-3">
+        <NuxtImg src="/logo-mark.png" width="80" height="80" alt="" aria-hidden="true" class="h-20 w-20 shrink-0" />
         <span class="font-display text-2xl font-medium leading-none text-ink-900">MITTAL</span>
         <span class="flex flex-col items-start gap-[3px]">
-          <span class="font-sans text-[0.65rem] font-medium uppercase leading-none tracking-[0.3em] text-gold-600">Events</span>
+          <span class="font-sans text-[0.65rem] font-medium uppercase leading-none tracking-[0.3em] text-gold-800">Events</span>
           <span class="h-px w-3 bg-gold-500" aria-hidden="true" />
         </span>
       </div>
@@ -109,7 +110,7 @@ async function onSubmit() {
         </BaseButton>
       </form>
 
-      <p class="mt-6 text-xs leading-relaxed text-stone-500">
+      <p class="mt-6 text-xs leading-relaxed text-stone-600">
         Authorised staff only. Admin accounts are created by an administrator — there is no public sign-up.
       </p>
     </div>
