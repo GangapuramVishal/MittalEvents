@@ -121,7 +121,9 @@ async function handleSubmit(payload: EnquiryFormData) {
 <template>
   <div class="min-h-screen bg-ivory-50 flex flex-col">
     <!-- Contact Info Section -->
-    <section class="bg-ink-950 py-12 md:py-16 border-b border-white/10">
+    <!-- pt clears the fixed SiteHeader (~76px); previous py-12/md:py-16
+         left the h1 hidden behind the nav bar. -->
+    <section class="bg-ink-950 pt-28 pb-12 md:pt-36 md:pb-16 border-b border-white/10">
       <div class="container mx-auto px-5 md:px-8">
         <div class="max-w-2xl mx-auto text-center">
           <SectionHeading as="h1" tone="dark" class="mb-6">
