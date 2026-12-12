@@ -195,7 +195,7 @@ function wrapHtml(title: string, introHtml: string, bodyHtml: string, outroHtml 
   return (
     `<div style="font-family:Inter,Arial,sans-serif;color:#171715;max-width:640px;margin:0 auto;padding:8px 4px;">` +
     `<p style="margin:0 0 8px;font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:#AF8838;">Mittal Events</p>` +
-    `<h1 style="margin:0 0 16px;font-family:'Cormorant Garamond',Georgia,serif;font-weight:500;font-size:28px;line-height:1.2;">${escapeHtml(title)}</h1>` +
+    `<h1 style="margin:0 0 16px;font-family:'Playfair Display',Georgia,serif;font-weight:600;font-size:28px;line-height:1.2;">${escapeHtml(title)}</h1>` +
     `<hr style="border:none;border-top:1px solid #C9A24B;margin:0 0 20px;">` +
     introHtml +
     bodyHtml +

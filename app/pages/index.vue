@@ -17,6 +17,9 @@ import AchievementsStrip from '~/components/home/AchievementsStrip.vue'
 import TestimonialsSection from '~/components/home/TestimonialsSection.vue'
 import CtaBand from '~/components/home/CtaBand.vue'
 
+// Transparent header over the dark hero, light bar on scroll (SiteHeader).
+definePageMeta({ headerTheme: 'overlay' })
+
 const { settings } = useSiteSettings()
 const { blocks } = useContent()
 const { services } = useServices()

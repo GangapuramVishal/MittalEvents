@@ -1,8 +1,17 @@
 <script setup lang="ts">
 import { ref, watch, onMounted, onBeforeUnmount, computed, nextTick } from 'vue'
-import { Menu, X, Star } from '@lucide/vue'
+import { Menu, X } from '@lucide/vue'
 import { NAV_ITEMS } from '#shared/constants/navigation'
-import BaseButton from '~/components/ui/BaseButton.vue'
+import { buildWhatsAppUrl, resolveWhatsAppNumber } from '~~/server/utils/whatsapp'
+import WhatsAppIcon from '~/components/ui/WhatsAppIcon.vue'
+import InstagramIcon from '~/components/ui/InstagramIcon.vue'
+import YoutubeIcon from '~/components/ui/YoutubeIcon.vue'
+
+interface Props {
+  settings: import('#shared/types').SiteSetting | null
+}
+
+const props = defineProps<Props>()
 
 const scrolled = ref(false)
 const menuOpen = ref(false)
@@ -15,9 +24,10 @@ let previousOverflow = ''
 // authenticated non-admin is bounced home.
 const user = useSupabaseUser()
 const authNotice = useState<string | null>('auth-notice', () => null)
+const route = useRoute()
 
 function onScroll() {
-  scrolled.value = window.scrollY > 0
+  scrolled.value = window.scrollY > 24
 }
 
 onMounted(() => {
@@ -52,25 +62,74 @@ function closeMenu() {
   menuOpen.value = false
 }
 
-// Solid ink bar at every scroll position (REQ-022 contrast audit).
-// REQ-004 specified transparent-at-top, but ivory wordmark/nav text is
-// invisible over the light page tops (services, portfolio, legal) when
-// transparent, and ink text was invisible on the ink bar when scrolled.
-// The solid bar keeps >=4.5:1 header text on every page; over the dark
-// home/about heroes it blends into the hero gradient.
-const headerClasses = computed(
-  () =>
-    'fixed top-0 left-0 right-0 z-40 bg-ink-900/95 backdrop-blur-sm border-b border-white/10 transition-colors duration-300',
+// Header appearance (owner-approved redesign, 2026-12-12; supersedes the
+// REQ-004 ink-bar treatment): pages with a dark hero opt in with
+// `headerTheme: 'overlay'` page meta and get a transparent bar over the
+// hero (ivory text); every other page — and every page once scrolled past
+// 24px — uses the light ivory blurred bar (ink text), so header text keeps
+// >= 4.5:1 contrast on both light page tops and dark heroes.
+const isOverlayPage = computed(() => route.meta.headerTheme === 'overlay')
+const isLightBar = computed(() => !isOverlayPage.value || scrolled.value)
+
+const headerClasses = computed(() =>
+  isLightBar.value
+    ? 'fixed top-0 left-0 right-0 z-40 bg-ivory-50/90 backdrop-blur-md border-b border-ivory-200 transition-colors duration-300'
+    : 'fixed top-0 left-0 right-0 z-40 bg-transparent border-b border-white/10 transition-colors duration-300',
 )
 
-// The bar is ink-900/95 once scrolled and transparent over the dark
-// hero at rest — ivory/gold-300 read correctly on both (REQ-022:
-// the previous ink-900/ink-600 scrolled branch was dark-on-dark).
-const wordmarkClasses = computed(() => 'text-ivory-100 hover:text-ivory-100')
+const barPaddingClasses = computed(() =>
+  isLightBar.value ? 'py-2 md:py-2.5' : 'py-3 md:py-4',
+)
 
-const labelClasses = computed(() => 'text-ivory-100 hover:text-gold-300')
+const socialLinkClasses = computed(() =>
+  isLightBar.value
+    ? 'text-ink-700 hover:text-gold-700'
+    : 'text-ivory-100 hover:text-gold-300',
+)
 
-const smallLabelClasses = computed(() => 'text-gold-300')
+// The transparent gold mark has padding inside the PNG, so it is rendered
+// large at rest (over the hero) and shrinks slightly in the light bar.
+const logoMarkClasses = computed(() =>
+  isLightBar.value
+    ? 'h-11 w-11 md:h-14 md:w-14 shrink-0 transition-all duration-300'
+    : 'h-14 w-14 md:h-[72px] md:w-[72px] shrink-0 transition-all duration-300',
+)
+
+const wordmarkClasses = computed(() =>
+  isLightBar.value ? 'text-ink-900' : 'text-ivory-100',
+)
+
+const smallLabelClasses = computed(() =>
+  isLightBar.value ? 'text-gold-700' : 'text-gold-300',
+)
+
+function navLinkClasses(to: string) {
+  const active = route.path === to
+  if (isLightBar.value) {
+    return active
+      ? 'text-gold-700 font-semibold'
+      : 'text-ink-800 hover:text-gold-700'
+  }
+  return active ? 'text-gold-300 font-semibold' : 'text-ivory-100 hover:text-gold-300'
+}
+
+const menuButtonClasses = computed(() =>
+  isLightBar.value
+    ? 'text-ink-800 hover:bg-ink-900/5'
+    : 'text-ivory-100 hover:bg-white/10',
+)
+
+// Socials come from site_settings (Admin → Settings) — never hardcoded.
+// Each icon renders only when its setting is present. WhatsApp uses the
+// primary configured number + the configured default message.
+const instagramUrl = computed(() => props.settings?.instagramUrl?.trim() ?? '')
+const youtubeUrl = computed(() => props.settings?.youtubeUrl?.trim() ?? '')
+const whatsappHref = computed(() =>
+  buildWhatsAppUrl(
+    resolveWhatsAppNumber(props.settings),
+    props.settings?.whatsappDefaultMessage ?? '',
+  ),
+)
 </script>
 
 <template>
@@ -88,9 +147,16 @@ const smallLabelClasses = computed(() => 'text-gold-300')
         </button>
       </div>
     </div>
-    <div class="container mx-auto px-5 md:px-8">
-      <div class="flex items-center justify-between py-4 md:py-5">
-        <!-- Logo: transparent gold mark + typographic MITTAL EVENTS wordmark -->
+    <!-- Wider than the 1240px page container so the logo sits toward the
+         viewport edge (reference-style header); content below keeps its
+         own centered column. To nudge further, adjust max-w / px here. -->
+    <div class="mx-auto w-full max-w-[1800px] px-4 md:px-6">
+      <div
+        class="flex items-center justify-between gap-4 transition-[padding] duration-300"
+        :class="barPaddingClasses"
+      >
+        <!-- Logo: transparent gold mark + typographic MITTAL EVENTS wordmark.
+             The mark PNG has internal padding, hence the large render size. -->
         <NuxtLink
           to="/"
           class="flex min-h-[44px] items-center gap-3 rounded-[2px] focus-visible:outline-2 focus-visible:outline-gold-500 focus-visible:outline-offset-2"
@@ -98,38 +164,39 @@ const smallLabelClasses = computed(() => 'text-gold-300')
         >
           <NuxtImg
             src="/logo-mark.png"
-            width="48"
-            height="48"
+            width="72"
+            height="72"
             alt=""
             aria-hidden="true"
-            class="h-12 w-12 shrink-0"
+            :class="logoMarkClasses"
           />
-          <div class="font-display text-[clamp(1.25rem,2vw,1.75rem)] font-medium leading-none"
+          <div
+            class="-ml-2 md:-ml-3 font-display text-[clamp(1.5rem,2.4vw,2rem)] font-semibold leading-none transition-colors duration-300"
             :class="wordmarkClasses"
           >
             MITTAL
           </div>
           <div class="flex flex-col items-start gap-0">
             <span
-              class="font-sans text-xs tracking-[0.3em] uppercase leading-none"
+              class="font-sans text-xs tracking-[0.3em] uppercase leading-none transition-colors duration-300"
               :class="smallLabelClasses"
             >
               EVENTS
             </span>
-            <span class="h-px mt-[3px] ml-1 w-3" :class="scrolled ? 'bg-gold-500' : 'bg-white'" />
+            <span class="h-px mt-[3px] ml-1 w-3 bg-gold-500" />
           </div>
         </NuxtLink>
 
-        <!-- Desktop navigation -->
-        <nav class="hidden md:flex items-center gap-8">
-          <ul class="flex items-center gap-8">
+        <!-- Desktop navigation (Enquire lives here; there is deliberately
+             no second Enquire button — owner decision, 2026-12-12) -->
+        <nav class="hidden md:flex items-center" aria-label="Primary">
+          <ul class="flex items-center gap-7">
             <li v-for="item in NAV_ITEMS" :key="item.to">
               <NuxtLink
                 :to="item.to"
-                class="inline-flex min-h-[44px] items-center text-sm font-medium font-sans"
-                :class="labelClasses"
+                class="inline-flex min-h-[44px] items-center text-[13px] font-medium font-sans tracking-[0.04em] transition-colors duration-300"
+                :class="navLinkClasses(item.to)"
                 @click="closeMenu"
-                exact-active-class="text-gold-500"
               >
                 {{ item.label }}
               </NuxtLink>
@@ -137,31 +204,66 @@ const smallLabelClasses = computed(() => 'text-gold-300')
           </ul>
         </nav>
 
-        <div class="hidden md:flex items-center gap-4">
+        <!-- Right side: session Admin link (when signed in) + socials from
+             site_settings. No gold Enquire button here by design. -->
+        <div class="hidden md:flex items-center gap-2">
           <ClientOnly>
             <NuxtLink
               v-if="user"
               to="/admin"
-              class="text-sm font-medium font-sans"
-              :class="labelClasses"
+              class="inline-flex min-h-[44px] items-center px-2 text-[13px] font-medium font-sans transition-colors duration-300"
+              :class="navLinkClasses('/admin')"
             >
               Admin
             </NuxtLink>
           </ClientOnly>
-          <BaseButton as="a" href="/enquire" variant="primary">Enquire</BaseButton>
+          <a
+            v-if="instagramUrl"
+            :href="instagramUrl"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Mittal Events on Instagram"
+            class="inline-flex h-11 w-11 items-center justify-center rounded-[2px] transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-gold-500 focus-visible:outline-offset-2"
+            :class="socialLinkClasses"
+          >
+            <InstagramIcon class="h-5 w-5" />
+          </a>
+          <a
+            v-if="whatsappHref"
+            :href="whatsappHref"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Message Mittal Events on WhatsApp"
+            class="inline-flex h-11 w-11 items-center justify-center rounded-[2px] transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-gold-500 focus-visible:outline-offset-2"
+            :class="socialLinkClasses"
+          >
+            <WhatsAppIcon class="h-5 w-5" />
+          </a>
+          <a
+            v-if="youtubeUrl"
+            :href="youtubeUrl"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Mittal Events on YouTube"
+            class="inline-flex h-11 w-11 items-center justify-center rounded-[2px] transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-gold-500 focus-visible:outline-offset-2"
+            :class="socialLinkClasses"
+          >
+            <YoutubeIcon class="h-5 w-5" />
+          </a>
         </div>
 
         <!-- Mobile hamburger -->
         <button
           ref="menuToggle"
-          class="md:hidden inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[2px] border border-transparent hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-gold-500 focus-visible:outline-offset-2"
+          class="md:hidden inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[2px] border border-transparent transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-gold-500 focus-visible:outline-offset-2"
+          :class="menuButtonClasses"
           @click="menuOpen = true"
           aria-label="Open menu"
           aria-haspopup="dialog"
           :aria-expanded="menuOpen"
           aria-controls="mobile-nav-drawer"
         >
-          <Menu class="h-5 w-5 text-ivory-100" aria-hidden="true" />
+          <Menu class="h-5 w-5" aria-hidden="true" />
         </button>
       </div>
     </div>
@@ -177,8 +279,8 @@ const smallLabelClasses = computed(() => 'text-gold-300')
     >
       <div class="flex items-center justify-between px-5 py-4 border-b border-white/10">
         <span class="flex items-center gap-3">
-          <NuxtImg src="/logo-mark.png" width="44" height="44" alt="" aria-hidden="true" class="h-11 w-11 shrink-0" />
-          <span class="font-display text-xl font-bold text-ivory-100">MITTAL<span class="font-sans text-xs tracking-widest"> EVENTS</span></span>
+          <NuxtImg src="/logo-mark.png" width="64" height="64" alt="" aria-hidden="true" class="h-16 w-16 shrink-0" />
+          <span class="font-display text-2xl font-semibold text-ivory-100">MITTAL<span class="font-sans text-xs tracking-widest"> EVENTS</span></span>
         </span>
         <button
           ref="drawerClose"
@@ -190,7 +292,7 @@ const smallLabelClasses = computed(() => 'text-gold-300')
           <X class="h-5 w-5 text-ivory-100" aria-hidden="true" />
         </button>
       </div>
-      <nav class="px-5 py-6 space-y-1">
+      <nav class="px-5 py-6 space-y-1" aria-label="Mobile">
         <ul>
           <li v-for="item in NAV_ITEMS" :key="item.to">
             <NuxtLink
@@ -211,6 +313,38 @@ const smallLabelClasses = computed(() => 'text-gold-300')
             </NuxtLink>
           </li>
         </ul>
+        <div v-if="instagramUrl || whatsappHref || youtubeUrl" class="flex items-center gap-2 px-4 pt-6">
+          <a
+            v-if="instagramUrl"
+            :href="instagramUrl"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Mittal Events on Instagram"
+            class="inline-flex h-11 w-11 items-center justify-center rounded-[2px] text-ivory-100 hover:text-gold-300 focus-visible:outline-2 focus-visible:outline-gold-500 focus-visible:outline-offset-2"
+          >
+            <InstagramIcon class="h-5 w-5" />
+          </a>
+          <a
+            v-if="whatsappHref"
+            :href="whatsappHref"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Message Mittal Events on WhatsApp"
+            class="inline-flex h-11 w-11 items-center justify-center rounded-[2px] text-ivory-100 hover:text-gold-300 focus-visible:outline-2 focus-visible:outline-gold-500 focus-visible:outline-offset-2"
+          >
+            <WhatsAppIcon class="h-5 w-5" />
+          </a>
+          <a
+            v-if="youtubeUrl"
+            :href="youtubeUrl"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Mittal Events on YouTube"
+            class="inline-flex h-11 w-11 items-center justify-center rounded-[2px] text-ivory-100 hover:text-gold-300 focus-visible:outline-2 focus-visible:outline-gold-500 focus-visible:outline-offset-2"
+          >
+            <YoutubeIcon class="h-5 w-5" />
+          </a>
+        </div>
       </nav>
     </div>
   </header>

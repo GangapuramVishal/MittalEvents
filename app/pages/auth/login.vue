@@ -1,6 +1,10 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { loginSchema } from '#shared/schemas/auth'
+import BaseButton from '~/components/ui/BaseButton.vue'
+import BaseInput from '~/components/ui/BaseInput.vue'
+import EyebrowLabel from '~/components/ui/EyebrowLabel.vue'
+import FormField from '~/components/ui/FormField.vue'
 
 definePageMeta({ layout: 'auth' })
 

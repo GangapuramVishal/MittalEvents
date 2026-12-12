@@ -233,9 +233,10 @@ onBeforeUnmount(clearPreview)
       @change="onFileInput"
     >
 
-    <!-- Selected / uploaded preview -->
+    <!-- Selected / uploaded preview (explicit v-if: the hidden file input
+         above sits between dropzone and preview, so v-else cannot bind) -->
     <div
-      v-else
+      v-if="selectedFile || uploadedAsset"
       class="rounded-[2px] border border-ivory-200 bg-white"
       @dragover.prevent="isDragging = true"
       @dragleave="isDragging = false"

@@ -3,6 +3,19 @@ import tailwindcss from '@tailwindcss/vite'
 
 const rootDir = fileURLToPath(new URL('.', import.meta.url))
 
+// Exact Supabase Storage hostname for @nuxt/image/IPX. The installed IPX
+// version matches hostnames exactly (no wildcard support), so the previous
+// '*.supabase.co' entry never matched and every remote Supabase image
+// through the optimizer returned 403 IPX_FORBIDDEN_HOST. Derived from
+// SUPABASE_URL so no project ref is hardcoded.
+const supabaseHostname = (() => {
+  try {
+    return new URL(process.env.SUPABASE_URL ?? '').hostname
+  } catch {
+    return ''
+  }
+})()
+
 export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
 
@@ -68,13 +81,14 @@ export default defineNuxtConfig({
   },
 
   image: {
-    // Allowed domains for @nuutjs/image — Supabase Storage bucket
-    domains: ['*.supabase.co'],
+    // Allowed domains for @nuxt/image — Supabase Storage bucket. IPX v4
+    // requires exact hostnames, hence the env-derived entry above.
+    domains: [...(supabaseHostname ? [supabaseHostname] : []), '*.supabase.co'],
   },
 
   fonts: {
     families: [
-      { name: 'Cormorant Garamond', provider: 'google', global: true },
+      { name: 'Playfair Display', provider: 'google', global: true },
       { name: 'Inter', provider: 'google', global: true },
     ],
   },

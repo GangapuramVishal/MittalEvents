@@ -38,8 +38,10 @@
   /* WhatsApp — reserved for WhatsApp actions only */
   --color-whatsapp: #25D366;
 
-  /* Typography */
-  --font-display: "Cormorant Garamond", Georgia, serif;
+  /* Typography — Playfair Display display face (owner-approved deviation
+     from the original Cormorant Garamond token, 2026-12-12: matches the
+     high-contrast serif look of weddin.in reference screenshots). */
+  --font-display: "Playfair Display", Georgia, serif;
   --font-sans:    "Inter", system-ui, sans-serif;
 
   /* Border radius: sharp, formal */
@@ -47,6 +49,22 @@
 
   /* Motion: luxury easing */
   --ease-luxe: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Homepage services marquee (ServicesMarquee.vue): the track holds two
+   copies of the list and translates -50% for a seamless loop. Pauses on
+   hover; the global reduced-motion block above collapses the animation. */
+@keyframes marquee-scroll {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+.marquee-track {
+  animation: marquee-scroll 36s linear infinite;
+}
+
+.marquee-hover-pause:hover .marquee-track {
+  animation-play-state: paused;
 }
 
 /* Gold gradient utility (used via bg-gold-gradient class) */
