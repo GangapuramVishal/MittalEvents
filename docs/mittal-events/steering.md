@@ -59,7 +59,7 @@ Entertainment · Venue Management
   gold rules and a diamond sparkle.
 - Must work on **black** (primary) and **ivory** backgrounds.
 - **Interim rule:** until an SVG with transparency exists, the header uses a
-  typographic wordmark (`MITTAL` in Cormorant Garamond, `EVENTS` in Inter,
+  typographic wordmark (`MITTAL` in Playfair Display, `EVENTS` in Inter,
   gold rules) built in CSS. Do not place the black-background JPG on ivory.
 - Never stretch, recolour, add shadows to, or crop the logo.
 
@@ -84,7 +84,11 @@ Gold is a **gradient**, never flat yellow: `linear-gradient(135deg,#E3C87E,#C9A2
 ### Typography
 | Role | Face | Weights | Notes |
 |---|---|---|---|
-| Display | Cormorant Garamond | 300–700 + italic | Headlines, event titles, quotes |
+| Display | Playfair Display | 400–700 + italic | Headlines, event titles, quotes |
+
+> **2026-12-12 owner-approved change:** Playfair Display replaced Cormorant
+> Garamond as the display face (high-contrast serif, following the weddin.in
+> reference the owner supplied). Inter remains the body/UI face.
 | Body / UI | Inter | 400–600 | Everything else |
 
 Fluid scale via `clamp()`:
@@ -151,7 +155,7 @@ Nothing the client will want to change is hardcoded in a `.vue` file.
 ```
 Framework        Nuxt 4 (latest stable 4.x) + Vue 3 Composition API + TypeScript strict
 Styling          Tailwind CSS v4 via @tailwindcss/vite
-Fonts            @nuxt/fonts — Cormorant Garamond + Inter (self-hosted)
+Fonts            @nuxt/fonts — Playfair Display + Inter (self-hosted)
 Images           @nuxt/image — <NuxtImg>/<NuxtPicture> only
 Icons            @lucide/vue
 Validation       Zod (schemas in shared/schemas, shared by client + server)
@@ -586,7 +590,7 @@ These empty states are a product rule, not a bug.
   --color-warning: #B7791F;
   --color-whatsapp:#25D366;
 
-  --font-display: "Cormorant Garamond", Georgia, serif;
+  --font-display: "Playfair Display", Georgia, serif;
   --font-sans:    "Inter", system-ui, sans-serif;
 
   --radius-xs: 2px;

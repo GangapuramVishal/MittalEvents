@@ -49,7 +49,7 @@ The site is a marketing and enquiry platform:
 | Framework | Nuxt 4 + Vue 3 (Composition API only) |
 | Language | TypeScript (strict mode) |
 | Styling | Tailwind CSS v4 |
-| Fonts | Cormorant Garamond (display) + Inter (body) |
+| Fonts | Playfair Display (display) + Inter (body) |
 | State | Nuxt `useState` + composables (no Pinia) |
 | Database | PostgreSQL on Supabase |
 | ORM | Prisma 7 (driver adapter `@prisma/adapter-pg`) |

@@ -22,7 +22,7 @@ const whatsappMessage = computed(() => settings.value?.whatsappDefaultMessage ??
 
 <template>
   <div class="min-h-screen flex flex-col bg-ivory-50 font-sans">
-    <SiteHeader />
+    <SiteHeader :settings="settings" />
     <main class="flex-1">
       <slot />
     </main>

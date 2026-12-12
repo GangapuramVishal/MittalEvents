@@ -175,6 +175,11 @@ const CONTENT_BLOCKS = [
   { key: 'home.hero.subheading', page: 'home', label: 'Subheading', type: 'TEXT', value: 'We plan, curate and celebrate moments that last a lifetime.' },
   { key: 'home.hero.primaryCta', page: 'home', label: 'Primary CTA', type: 'TEXT', value: 'Plan Your Event' },
   { key: 'home.hero.secondaryCta', page: 'home', label: 'Secondary CTA', type: 'TEXT', value: 'Explore Services' },
+  // Hero background media (owner-approved 2026-12-12): image via MediaPicker,
+  // optional direct .mp4/.webm background-video URL. Empty = ink gradient.
+  { key: 'home.hero.imageUrl', page: 'home', label: 'Hero background image', type: 'IMAGE_URL', value: '' },
+  { key: 'home.hero.imageAlt', page: 'home', label: 'Hero background image alt text', type: 'TEXT', value: '' },
+  { key: 'home.hero.videoUrl', page: 'home', label: 'Hero background video URL (direct MP4/WebM, optional)', type: 'URL', value: '' },
   // Home trust strip (4)
   { key: 'home.trust.1', page: 'home', label: 'Trust statement 1', type: 'TEXT', value: 'Hyderabad & Telangana' },
   { key: 'home.trust.2', page: 'home', label: 'Trust statement 2', type: 'TEXT', value: 'Destination Events on Request' },
@@ -387,14 +392,15 @@ async function main() {
     },
   })
 
-  // 4) Content blocks
+  // 4) Content blocks. On re-seed only label/type are refreshed — the stored
+  //    value is preserved so admin-entered copy/URLs (e.g. hero media set in
+  //    Admin → Content) are never wiped by running the seed again.
   for (const cb of CONTENT_BLOCKS) {
     await prisma.contentBlock.upsert({
       where: { key: cb.key },
       update: {
         label: cb.label,
         type: cb.type as ContentBlockType,
-        value: cb.value,
       },
       create: {
         key: cb.key,

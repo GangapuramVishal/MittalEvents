@@ -105,7 +105,10 @@ screen must conform.
 - Colours **only** from the defined tokens (`gold-*`, `ink-*`, `ivory-*`,
   `stone-*`, `success`, `danger`, `warning`, `whatsapp`). Never introduce a new
   hex value into a component.
-- Fonts **only** Cormorant Garamond (display) + Inter (body/UI). No other face.
+- Fonts **only** Playfair Display (display) + Inter (body/UI). No other face.
+  *(Playfair Display replaced Cormorant Garamond by owner decision on
+  2026-12-12 — high-contrast serif look matching the weddin.in reference;
+  steering.md §2 updated accordingly.)*
 - Gold is a gradient, never a flat yellow block.
 - Contrast rule: **never gold body text on ivory**. Body copy is `ink-800` /
   `stone-600` on light; `ivory-100` / `stone-400` on dark.

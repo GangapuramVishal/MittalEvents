@@ -10,6 +10,9 @@ import SectionHeading from '~/components/ui/SectionHeading.vue'
 import GoldRule from '~/components/ui/GoldRule.vue'
 import { useSeo } from '~/composables/useSeo'
 
+// Transparent header over the dark hero, light bar on scroll (SiteHeader).
+definePageMeta({ headerTheme: 'overlay' })
+
 const { blocks } = useContent()
 const { achievements } = useAchievements()
 const { capabilities } = useCapabilities()

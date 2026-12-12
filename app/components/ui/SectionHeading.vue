@@ -15,7 +15,7 @@ const toneClass = computed(() => {
 <template>
   <component
     :is="props.as || 'h2'"
-    class="font-display font-medium leading-[1.15] text-balance"
+    class="font-display font-semibold leading-[1.12] text-balance"
     :class="toneClass"
   >
     <slot />

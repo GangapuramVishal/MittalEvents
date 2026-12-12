@@ -1,7 +1,7 @@
 <template>
   <div class="min-h-screen bg-white font-sans">
     <!-- Sidebar (desktop) -->
-    <aside class="hidden lg:fixed lg:inset-y-0 lg:left-0 lg:w-64 bg-white border-r border-ivory-200">
+    <aside class="hidden lg:block lg:fixed lg:inset-y-0 lg:left-0 lg:w-64 bg-white border-r border-ivory-200">
       <div class="px-6 pt-6">
         <NuxtLink to="/admin" class="flex min-h-[44px] items-center gap-3 rounded-[2px] focus-visible:outline-2 focus-visible:outline-gold-500 focus-visible:outline-offset-2" aria-label="MITTAL EVENTS Admin, dashboard">
           <NuxtImg src="/logo-mark.png" width="48" height="48" alt="" aria-hidden="true" class="h-12 w-12 shrink-0" />
@@ -161,7 +161,13 @@
     <main class="lg:ml-64 min-h-screen">
       <header class="sticky top-0 z-30 bg-white border-b border-ivory-200">
         <div class="flex items-center justify-between px-6 py-4">
-          <h1 class="font-display text-xl text-ink-900">Mittal Events Admin</h1>
+          <NuxtLink
+            to="/admin"
+            class="font-display text-xl text-ink-900 rounded-[2px] hover:text-gold-700 transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-gold-500 focus-visible:outline-offset-2"
+            aria-label="Mittal Events Admin, go to dashboard"
+          >
+            Mittal Events Admin
+          </NuxtLink>
           <div class="flex items-center gap-4">
             <span class="text-sm text-stone-600 hidden sm:block">Admin</span>
             <button class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center p-1 rounded-[2px] hover:bg-gold-50 focus-visible:outline-2 focus-visible:outline-gold-500 focus-visible:outline-offset-2" aria-label="Log out" @click="logout">

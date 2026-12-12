@@ -9,6 +9,7 @@ import BaseSkeleton from '~/components/ui/BaseSkeleton.vue'
 import EmptyState from '~/components/ui/EmptyState.vue'
 import FieldError from '~/components/ui/FieldError.vue'
 import FormField from '~/components/ui/FormField.vue'
+import ImageUploader from '~/components/media/ImageUploader.vue'
 
 interface Props {
   modelValue?: string
@@ -103,6 +104,16 @@ function selectAsset(asset: MediaAsset) {
   error.value = ''
 }
 
+// Upload straight from the picker: refresh the grid (newest first) and
+// pre-select the freshly uploaded asset so it can be inserted immediately.
+async function onUploaded(asset: MediaAsset) {
+  searchInput.value = ''
+  search.value = ''
+  page.value = 1
+  await loadMedia()
+  selectAsset(asset)
+}
+
 function insert() {
   if (!selected.value || !canInsert.value) return
   const altText = selectedAltText.value.trim()
@@ -120,7 +131,11 @@ onMounted(loadMedia)
 
 <template>
   <div class="bg-white font-sans text-ink-800">
-    <FormField label="Search media by file name" html-for="media-picker-search">
+    <FormField label="Upload a new image" html-for="media-picker-upload">
+      <ImageUploader @uploaded="onUploaded" />
+    </FormField>
+
+    <FormField class="mt-5" label="Search media by file name" html-for="media-picker-search">
       <div class="relative">
         <Search
           class="pointer-events-none absolute left-3 top-3.5 h-4 w-4 text-stone-600"
@@ -190,7 +205,7 @@ onMounted(loadMedia)
     <EmptyState
       v-else-if="!error"
       title="No media found"
-      :description="search ? 'No uploaded images match that file name yet.' : 'Uploaded images will appear here. Upload one from the media uploader first.'"
+      :description="search ? 'No uploaded images match that file name yet.' : 'No images uploaded yet. Upload one using the uploader above.'"
       class="mt-4"
     />
 
