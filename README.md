@@ -1,7 +1,6 @@
 # Mittal Events
 
 Premium event management website — enquiry-driven and quote-only.
-**No e-commerce, no cart, no checkout, no online payments in Phase 1.**
 
 Transforms blank products into personalised celebrations through professional event planning, coordination, decoration, catering, photography, entertainment, and venue management.
 
@@ -10,6 +9,7 @@ Transforms blank products into personalised celebrations through professional ev
 ## Table of Contents
 
 - [About](#about)
+- [Project Status](#project-status)
 - [Tech Stack](#tech-stack)
 - [Folder Structure](#folder-structure)
 - [Prerequisites](#prerequisites)
@@ -41,6 +41,16 @@ The site is a marketing and enquiry platform:
 - Team follows up on WhatsApp or phone
 - Quotation shared; event details finalised
 - Advance payment collected **offline**
+
+## Project Status
+
+| Phase | Requirements | Status |
+|-------|--------------|--------|
+| Phase 1 | REQ-001 → REQ-024 | **23/24 complete** — REQ-024 (Deployment) pending |
+| Completed | REQ-022 Mobile Responsiveness & Accessibility | Lighthouse accessibility 100 on all public pages; 0 keyboard traps; 0 contrast failures |
+| Completed | REQ-023 Security Hardening | CSP, HSTS, X-Content-Type-Options, Referrer-Policy, Permissions-Policy headers; admin API 401/403 verified; upload magic-byte validation active |
+
+**Next:** Configure production env vars on Hostinger → `pnpm build` → `pnpm preview` → deploy (REQ-024).
 
 ## Tech Stack
 
@@ -136,7 +146,7 @@ Never commit `.env`. `.env.example` is safe to commit.
 
 ```bash
 # 1. Clone / open the project folder
-cd D:\Projects\MittalEvents
+cd E:\Project_Mittal_events\MittalEvents
 
 # 2. Install dependencies
 pnpm install
@@ -185,32 +195,32 @@ Seed data is idempotent — running twice does not duplicate records.
 
 Requirements are built sequentially. Do not skip ahead.
 
-| Step | REQ | Title |
-|------|-----|-------|
-| 1 | REQ-001 | Project Setup & Configuration |
-| 2 | REQ-002 | Design System & Brand Foundation |
-| 3 | REQ-003 | Database, Prisma & Seed Data |
-| 4 | REQ-004 | Site Shell: Header, Footer, WhatsApp CTA |
-| 5 | REQ-005 | Homepage |
-| 6 | REQ-006 | Services Pages |
-| 7 | REQ-007 | Portfolio & Gallery |
-| 8 | REQ-008 | About Page |
-| 9 | REQ-009 | Contact Page & Enquiry Wizard |
-| 10 | REQ-010 | Enquiry API & Spam Protection |
-| 11 | REQ-011 | Email Notifications (Resend) |
-| 12 | REQ-012 | WhatsApp Deep Links & Templates |
-| 13 | REQ-013 | Authentication & Admin Roles |
-| 14 | REQ-014 | Media Library & Image Pipeline |
-| 15 | REQ-015 | Admin Dashboard |
-| 16 | REQ-016 | Admin Enquiry Management |
-| 17 | REQ-017 | Admin Content Management |
-| 18 | REQ-018 | Admin Settings |
-| 19 | REQ-019 | SEO, Structured Data & Sitemap |
-| 20 | REQ-020 | Analytics (GA4 + Search Console) |
-| 21 | REQ-021 | Error Handling, Loading & Empty States |
-| 22 | REQ-022 | Mobile Responsiveness & Accessibility |
-| 23 | REQ-023 | Security Hardening |
-| 24 | REQ-024 | Deployment & Launch Checklist |
+| Step | REQ | Title | Status |
+|------|-----|-------|--------|
+| 1 | REQ-001 | Project Setup & Configuration | [x] |
+| 2 | REQ-002 | Design System & Brand Foundation | [x] |
+| 3 | REQ-003 | Database, Prisma & Seed Data | [x] |
+| 4 | REQ-004 | Site Shell: Header, Footer, WhatsApp CTA | [x] |
+| 5 | REQ-005 | Homepage | [x] |
+| 6 | REQ-006 | Services Pages | [x] |
+| 7 | REQ-007 | Portfolio & Gallery | [x] |
+| 8 | REQ-008 | About Page | [x] |
+| 9 | REQ-009 | Contact Page & Enquiry Wizard | [x] |
+| 10 | REQ-010 | Enquiry API & Spam Protection | [x] |
+| 11 | REQ-011 | Email Notifications (Resend) | [x] |
+| 12 | REQ-012 | WhatsApp Deep Links & Templates | [x] |
+| 13 | REQ-013 | Authentication & Admin Roles | [x] |
+| 14 | REQ-014 | Media Library & Image Pipeline | [x] |
+| 15 | REQ-015 | Admin Dashboard | [x] |
+| 16 | REQ-016 | Admin Enquiry Management | [x] |
+| 17 | REQ-017 | Admin Content Management | [x] |
+| 18 | REQ-018 | Admin Settings | [x] |
+| 19 | REQ-019 | SEO, Structured Data & Sitemap | [x] |
+| 20 | REQ-020 | Analytics (GA4 + Search Console) | [x] |
+| 21 | REQ-021 | Error Handling, Loading & Empty States | [x] |
+| 22 | REQ-022 | Mobile Responsiveness & Accessibility | [x] |
+| 23 | REQ-023 | Security Hardening | [x] |
+| 24 | REQ-024 | Deployment & Launch Checklist | [ ] |
 
 Full details and acceptance criteria are in `docs/mittal-events/phase-1-requirements.md`.
 
@@ -249,12 +259,18 @@ These rules are absolute:
 
 ## Security
 
-- All admin API routes enforce server-side role checks (`requireAdmin()`).
-- Public enquiry endpoint is rate-limited with honeypot protection.
-- All inputs validated with Zod on client and server.
-- Uploads re-encoded through `sharp`; 10 MB limit; JPG/PNG/WebP only.
-- `.env` contains secrets and is never committed.
-- Never log passwords, tokens, or full personal contact data.
+- All admin API routes enforce server-side role checks (`requireAdmin()`) — 401 unauthenticated, 403 wrong role verified
+- Public enquiry endpoint is rate-limited with honeypot protection (Turnstile)
+- All inputs validated with Zod on client and server
+- Uploads re-encoded through `sharp`; 10 MB limit; JPG/PNG/WebP only; magic-byte sniffing enforced
+- `.env` contains secrets and is never committed
+- Never log passwords, tokens, or full personal contact data
+- **Production security headers** (via Nuxt `routeRules`):
+  - `Content-Security-Policy`: restricts scripts/styles/fonts/frames to self + allowed CDNs (GA4, YouTube, Vimeo, Instagram, Turnstile)
+  - `Strict-Transport-Security`: `max-age=31536000; includeSubDomains; preload`
+  - `X-Content-Type-Options`: `nosniff`
+  - `Referrer-Policy`: `strict-origin-when-cross-origin`
+  - `Permissions-Policy`: `camera=(), microphone=(), geolocation=()`
 
 ---
 
