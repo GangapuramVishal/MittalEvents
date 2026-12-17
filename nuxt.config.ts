@@ -78,6 +78,16 @@ export default defineNuxtConfig({
     '/portfolio/**': { swr: 60 },
     '/admin/**': { ssr: false },
     '/api/admin/**': { cache: false },
+    // Security headers on every response
+    '**': {
+      headers: {
+        'X-Content-Type-Options': 'nosniff',
+        'Referrer-Policy': 'strict-origin-when-cross-origin',
+        'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
+        'Content-Security-Policy': "default-src 'self'; script-src 'self' 'unsafe-inline' https://www.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: https:; media-src 'self' https://*.supabase.co; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https://mittalevents.in https://*.supabase.co; frame-src 'self' https://www.youtube.com https://player.vimeo.com https://instagram.com; frame-ancestors 'self'; base-uri 'self'; form-action 'self';",
+        'Strict-Transport-Security': 'max-age=31536000; includeSubDomains; preload',
+      },
+    },
   },
 
   image: {
