@@ -1,23 +1,22 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { computed } from 'vue'
 import { useSiteSettings } from '~/composables/useSiteSettings'
 import { useContent } from '~/composables/useContent'
 import BaseButton from '~/components/ui/BaseButton.vue'
+import EyebrowLabel from '~/components/ui/EyebrowLabel.vue'
 import SectionHeading from '~/components/ui/SectionHeading.vue'
 import GoldRule from '~/components/ui/GoldRule.vue'
-import EnquiryWizard from '~/components/forms/EnquiryWizard.vue'
-import type { EnquiryFormData } from '~/components/forms/EnquiryWizard.vue'
-import {
-  buildEnquiryWhatsAppMessage,
-  buildWhatsAppUrl,
-  resolveWhatsAppNumber,
-} from '~~/server/utils/whatsapp'
+import WhatsAppIcon from '~/components/ui/WhatsAppIcon.vue'
+import InstagramIcon from '~/components/ui/InstagramIcon.vue'
+import FacebookIcon from '~/components/ui/FacebookIcon.vue'
+import YoutubeIcon from '~/components/ui/YoutubeIcon.vue'
+import { buildWhatsAppUrl } from '~~/server/utils/whatsapp'
 import { useSeo } from '~/composables/useSeo'
-import { useToast } from '~/composables/useToast'
+
+definePageMeta({ pageBackdrop: true })
 
 const { settings } = useSiteSettings()
 const { blocks } = useContent()
-const { error: toastError } = useToast()
 
 const contactEyebrow = computed(() =>
   blocks.value['contact.heading']?.value ?? 'Get in Touch'
@@ -35,185 +34,249 @@ useSeo({
 })
 const contactNote = computed(() => blocks.value['contact.note']?.value)
 
-const formattedAddress = computed(() => {
-  if (!settings.value) return ''
-  const parts = [
+// Address lines are rendered one per line rather than comma-joined so the
+// card reads like a postal address on both 375px and desktop.
+const addressLines = computed(() => {
+  if (!settings.value) return []
+  const cityLine = [settings.value.city, settings.value.state]
+    .filter(Boolean)
+    .join(', ')
+  return [
     settings.value.addressLine,
-    settings.value.city,
-    settings.value.state,
+    cityLine,
     settings.value.pincode,
-  ].filter(Boolean).join(', ')
-  return parts
+  ].filter((line): line is string => !!line && line.trim() !== '')
 })
 
+const serviceArea = computed(() => settings.value?.serviceArea?.trim() ?? '')
+
+// Display keeps the stored international format (+91 …); the href is
+// digits-only so dialers and wa.me accept it.
 const phoneNumbers = computed(() => {
   if (!settings.value?.phoneNumbers) return []
   return settings.value.phoneNumbers
     .filter((p) => p.number)
     .map((p) => ({
       label: p.label || 'Phone',
+      display: p.number,
       href: `tel:${p.number.replace(/\D/g, '')}`,
     }))
 })
 
 const whatsappNumbers = computed(() => {
   if (!settings.value?.whatsappNumbers) return []
+  const message = settings.value.whatsappDefaultMessage ?? ''
   return settings.value.whatsappNumbers
     .filter((w) => w.number)
     .map((w) => ({
       label: w.label || 'WhatsApp',
-      href: `https://wa.me/${w.number.replace(/\D/g, '')}`,
+      display: w.number,
+      href: buildWhatsAppUrl(w.number, message),
     }))
+    .filter((w) => w.href !== '')
 })
 
-const publicEmail = computed(() => settings.value?.publicEmail || '')
+const publicEmail = computed(() => settings.value?.publicEmail?.trim() ?? '')
+const mapEmbedUrl = computed(() => settings.value?.mapEmbedUrl?.trim() ?? '')
 
-const reference = ref('')
-const submitted = ref(false)
-const submitting = ref(false)
-const submitError = ref('')
-
-// "Continue on WhatsApp" — settings number + the reference returned by
-// POST /api/enquiries, shown as-is. Hidden on the honeypot path (no ref).
-const whatsappHref = computed(() => {
-  if (!reference.value) return ''
-  return buildWhatsAppUrl(
-    resolveWhatsAppNumber(settings.value),
-    buildEnquiryWhatsAppMessage(reference.value),
-  )
+const socialLinks = computed(() => {
+  const s = settings.value
+  if (!s) return []
+  return [
+    { key: 'instagram', label: 'Instagram', href: s.instagramUrl?.trim() ?? '', icon: InstagramIcon },
+    { key: 'facebook', label: 'Facebook', href: s.facebookUrl?.trim() ?? '', icon: FacebookIcon },
+    { key: 'youtube', label: 'YouTube', href: s.youtubeUrl?.trim() ?? '', icon: YoutubeIcon },
+  ].filter((link) => link.href !== '')
 })
 
-async function handleSubmit(payload: EnquiryFormData) {
-  submitting.value = true
-  submitError.value = ''
+// Shared card shell so every tile has identical surface, hairline and
+// hover treatment (steering §2: 2px radius, 1px borders, no shadows).
+const cardClass =
+  'flex h-full flex-col rounded-[2px] border border-ivory-200 bg-white p-6 ' +
+  'transition-colors duration-300 hover:border-gold-500 md:p-7'
 
-  try {
-    const response = await fetch('/api/enquiries', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
-    })
+const iconBoxClass =
+  'mb-5 flex h-11 w-11 items-center justify-center rounded-[2px] ' +
+  'border border-ivory-200 text-gold-700'
 
-    if (!response.ok) {
-      const result = await response.json().catch(() => null)
-      submitError.value = result?.error || `Submission failed (${response.status})`
-      toastError('Could not send your enquiry', submitError.value)
-      return
-    }
+const cardTitleClass = 'font-display text-lg font-medium leading-snug text-ink-900'
 
-    const result = await response.json()
-    if (result?.data?.reference) {
-      reference.value = result.data.reference
-      submitted.value = true
-    } else {
-      // Honeypot filled — silently ignored
-      submitted.value = true
-    }
-  } catch (error) {
-    submitError.value = 'Network error. Please try again.'
-    toastError('Could not send your enquiry', submitError.value)
-  } finally {
-    submitting.value = false
-  }
-}
+const linkClass =
+  'inline-flex min-h-[44px] items-center text-ink-800 transition-colors ' +
+  'hover:text-gold-700 focus-visible:outline-2 focus-visible:outline-gold-500 ' +
+  'focus-visible:outline-offset-2'
 </script>
 
 <template>
-  <div class="min-h-screen bg-ivory-50 flex flex-col">
-    <!-- Contact Info Section -->
-    <!-- pt clears the fixed SiteHeader (~76px); previous py-12/md:py-16
-         left the h1 hidden behind the nav bar. -->
-    <section class="bg-ink-950 pt-28 pb-12 md:pt-36 md:pb-16 border-b border-white/10">
-      <div class="container mx-auto px-5 md:px-8">
-        <div class="max-w-2xl mx-auto text-center">
-          <SectionHeading as="h1" tone="dark" class="mb-6">
+  <div>
+    <!-- Intro: sits on the shared faded page backdrop. pt clears the fixed
+         SiteHeader (~76px) so the h1 is never hidden behind the nav bar. -->
+    <section class="pt-28 pb-10 md:pt-36 md:pb-14">
+      <div class="container mx-auto max-w-[1240px] px-5 md:px-8">
+        <div class="mx-auto max-w-2xl text-center">
+          <EyebrowLabel>Contact</EyebrowLabel>
+          <SectionHeading as="h1" class="mt-4 text-3xl md:text-5xl">
             {{ contactEyebrow }}
           </SectionHeading>
-          <GoldRule class="mx-auto mb-12 w-20" />
-          <p v-if="formattedAddress" class="text-stone-400 text-lg mb-6">
-            {{ formattedAddress }}
-          </p>
-          <p v-if="contactNote" class="text-stone-400 text-sm mb-12 leading-relaxed">
+          <GoldRule class="mx-auto mt-8 w-20" />
+          <p
+            v-if="contactNote"
+            class="mt-8 text-base leading-relaxed text-black md:text-lg"
+          >
             {{ contactNote }}
           </p>
+        </div>
+      </div>
+    </section>
 
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-12">
-            <div
-              v-for="pn in phoneNumbers"
-              :key="pn.href"
-              class="text-stone-400 text-sm"
+    <!-- Contact cards. Every tile is omitted when its setting is empty
+         (content integrity §5) — the grid reflows, no placeholders. -->
+    <section class="pb-12 md:pb-16">
+      <div class="container mx-auto max-w-[1240px] px-5 md:px-8">
+        <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <!-- Call -->
+          <div v-if="phoneNumbers.length" :class="cardClass">
+            <span :class="iconBoxClass">
+              <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 0 0 2.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 0 1-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 0 0-1.091-.852H4.5A2.25 2.25 0 0 0 2.25 4.5v2.25Z" />
+              </svg>
+            </span>
+            <h2 :class="cardTitleClass">Call Us</h2>
+            <ul class="mt-3 space-y-1">
+              <li v-for="pn in phoneNumbers" :key="pn.href" class="text-sm">
+                <a :href="pn.href" :class="linkClass">
+                  <span class="text-stone-500">{{ pn.label }}:</span>
+                  <span class="ml-2 font-medium">{{ pn.display }}</span>
+                </a>
+              </li>
+            </ul>
+          </div>
+
+          <!-- WhatsApp -->
+          <div v-if="whatsappNumbers.length" :class="cardClass">
+            <span :class="iconBoxClass">
+              <WhatsAppIcon class="h-5 w-5" />
+            </span>
+            <h2 :class="cardTitleClass">WhatsApp</h2>
+            <p class="mt-3 text-sm leading-relaxed text-stone-600">
+              Message us directly — we usually reply the same day.
+            </p>
+            <ul class="mt-4 space-y-2">
+              <li v-for="wn in whatsappNumbers" :key="wn.href">
+                <a
+                  :href="wn.href"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="inline-flex min-h-[44px] items-center gap-2 rounded-[2px] border border-ivory-200 px-3 text-sm font-medium text-ink-800 transition-colors hover:border-gold-500 hover:text-gold-800 focus-visible:outline-2 focus-visible:outline-gold-500 focus-visible:outline-offset-2"
+                >
+                  <WhatsAppIcon class="h-4 w-4 text-whatsapp" />
+                  <span>{{ wn.label }}</span>
+                  <span class="text-stone-500">{{ wn.display }}</span>
+                </a>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Email -->
+          <div v-if="publicEmail" :class="cardClass">
+            <span :class="iconBoxClass">
+              <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 0 1-2.25 2.25h-15a2.25 2.25 0 0 1-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25m19.5 0v.243a2.25 2.25 0 0 1-1.07 1.916l-7.5 4.615a2.25 2.25 0 0 1-2.36 0L3.32 8.91a2.25 2.25 0 0 1-1.07-1.916V6.75" />
+              </svg>
+            </span>
+            <h2 :class="cardTitleClass">Email</h2>
+            <p class="mt-3 text-sm leading-relaxed text-stone-600">
+              Share your brief, guest count and preferred dates.
+            </p>
+            <a
+              :href="`mailto:${publicEmail}`"
+              class="mt-3 inline-flex min-h-[44px] items-center break-all text-sm font-medium text-gold-800 transition-colors hover:text-gold-700 focus-visible:outline-2 focus-visible:outline-gold-500 focus-visible:outline-offset-2"
             >
-              <a :href="pn.href" class="inline-flex min-h-[44px] items-center hover:text-gold-300 transition-colors focus-visible:outline-2 focus-visible:outline-gold-500 focus-visible:outline-offset-2">
-                {{ pn.label }}: {{ pn.href.replace('tel:', '') }}
-              </a>
-            </div>
+              {{ publicEmail }}
+            </a>
+          </div>
 
-            <div v-for="wn in whatsappNumbers" :key="wn.href">
+          <!-- Visit -->
+          <div v-if="addressLines.length" :class="cardClass">
+            <span :class="iconBoxClass">
+              <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1 1 15 0Z" />
+              </svg>
+            </span>
+            <h2 :class="cardTitleClass">Visit Us</h2>
+            <address class="mt-3 space-y-1 text-sm not-italic leading-relaxed text-stone-600">
+              <span v-for="line in addressLines" :key="line" class="block">{{ line }}</span>
+            </address>
+          </div>
+
+          <!-- Service area -->
+          <div v-if="serviceArea" :class="cardClass">
+            <span :class="iconBoxClass">
+              <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm0 0c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3 7.5 7.03 7.5 12s2.015 9 4.5 9Zm-8.716-6h17.432M3.284 9h17.432" />
+              </svg>
+            </span>
+            <h2 :class="cardTitleClass">Where We Work</h2>
+            <p class="mt-3 text-sm leading-relaxed text-stone-600">
+              {{ serviceArea }}
+            </p>
+          </div>
+
+          <!-- Social -->
+          <div v-if="socialLinks.length" :class="cardClass">
+            <span :class="iconBoxClass">
+              <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M7.217 10.907a2.25 2.25 0 1 0 0 2.186m0-2.186c.18.324.283.696.283 1.093s-.103.77-.283 1.093m0-2.186 9.566-5.314m-9.566 7.5 9.566 5.314m0 0a2.25 2.25 0 1 0 3.935 2.186 2.25 2.25 0 0 0-3.935-2.186Zm0-12.814a2.25 2.25 0 1 0 3.933-2.185 2.25 2.25 0 0 0-3.933 2.185Z" />
+              </svg>
+            </span>
+            <h2 :class="cardTitleClass">Follow Our Work</h2>
+            <div class="mt-4 flex flex-wrap items-center gap-3">
               <a
-                :href="wn.href"
+                v-for="link in socialLinks"
+                :key="link.key"
+                :href="link.href"
                 target="_blank"
                 rel="noopener noreferrer"
-                class="inline-flex min-h-[44px] items-center gap-2 text-sm font-medium text-gold-300 hover:text-gold-400 transition-colors focus-visible:outline-2 focus-visible:outline-gold-500 focus-visible:outline-offset-2"
+                :aria-label="link.label"
+                class="inline-flex h-11 w-11 items-center justify-center rounded-[2px] border border-ivory-200 text-ink-800 transition-colors hover:border-gold-500 hover:text-gold-800 focus-visible:outline-2 focus-visible:outline-gold-500 focus-visible:outline-offset-2"
               >
-                <svg class="h-4 w-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M20.52 3.48A11.9 11.9 0 0 0 12 0C5.37 0 0 5.37 0 12c0 2.11.55 4.17 1.6 5.98L0 24l6.18-1.62A11.94 11.94 0 0 0 12 24c6.63 0 12-5.37 12-12 0-3.2-1.25-6.22-3.48-8.52ZM12 22c-1.85 0-3.65-.5-5.22-1.44l-.37-.22-3.67.96.98-3.58-.24-.38A9.94 9.94 0 0 1 2 12c0-5.52 4.48-10 10-10s10 4.48 10 10-4.48 10-10 10Zm5.5-7.44c-.3-.15-1.77-.87-2.04-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51-.17-.01-.37-.01-.57-.01s-.52.07-.79.37c-.27.3-1.04 1.02-1.04 2.48s1.06 2.88 1.21 3.08c.15.2 2.09 3.2 5.07 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.77-.72 2.02-1.42.25-.7.25-1.3.17-1.42-.07-.12-.27-.2-.57-.35Z" />
-                </svg>
-                {{ wn.label }}
+                <component :is="link.icon" class="h-5 w-5" />
               </a>
             </div>
           </div>
-
-          <a
-            v-if="publicEmail"
-            :href="`mailto:${publicEmail}`"
-            class="mt-4 inline-flex min-h-[44px] items-center text-sm font-medium text-gold-300 hover:text-gold-400 transition-colors focus-visible:outline-2 focus-visible:outline-gold-500 focus-visible:outline-offset-2"
-          >
-            {{ publicEmail }}
-          </a>
         </div>
       </div>
     </section>
 
-    <!-- Embedded EnquiryWizard (GENERAL mode) -->
-    <section class="py-16 md:py-24">
-      <div class="container mx-auto px-5 md:px-8 max-w-2xl">
-        <!-- No second heading here (REQ-022): the h1 above is the page
-             title; the wizard's own step headings (h2) follow directly. -->
-        <EnquiryWizard
-          kind="GENERAL"
-          :submitting="submitting"
-          :external-error="submitError || null"
-          @submit="handleSubmit"
-        />
+    <!-- Map (site_settings.mapEmbedUrl) — omitted when not configured. -->
+    <section v-if="mapEmbedUrl" class="pb-12 md:pb-16">
+      <div class="container mx-auto max-w-[1240px] px-5 md:px-8">
+        <div class="overflow-hidden rounded-[2px] border border-ivory-200 bg-white">
+          <iframe
+            :src="mapEmbedUrl"
+            title="Mittal Events location map"
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade"
+            class="block h-[280px] w-full border-0 md:h-[380px]"
+          />
+        </div>
       </div>
     </section>
 
-    <!-- Success screen -->
-    <section v-if="submitted" class="py-24 md:py-32 text-center">
-      <div class="container mx-auto px-5 md:px-8 max-w-xl">
-        <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-gold-50 mb-8 border border-gold-200">
-          <svg class="w-8 h-8 text-gold-700" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
-          </svg>
-        </div>
-        <h2 class="font-display text-2xl md:text-3xl text-ink-900 mb-4">Thank you.</h2>
-        <p class="text-stone-600 text-lg mb-8">
-          Your enquiry reference is <span class="font-sans font-medium text-ink-900">{{ reference || 'Pending' }}</span>.
-        </p>
-        <p class="text-stone-600 mb-12">
-          Our team will contact you on WhatsApp or phone within <strong>1 working day</strong>.
-        </p>
-        <div class="flex flex-col sm:flex-row gap-3 justify-center">
-          <BaseButton variant="primary" as="a" href="/">Return Home</BaseButton>
-          <BaseButton
-            v-if="whatsappHref"
-            variant="whatsapp"
-            as="a"
-            :href="whatsappHref"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Continue on WhatsApp
+    <!-- Single route to the enquiry form, which lives on /enquire. -->
+    <section class="border-t border-ivory-200 bg-ivory-100 py-12 md:py-16">
+      <div class="container mx-auto max-w-[1240px] px-5 md:px-8">
+        <div class="mx-auto max-w-xl text-center">
+          <SectionHeading class="text-2xl md:text-3xl">
+            Planning something?
+          </SectionHeading>
+          <p class="mt-4 text-base leading-relaxed text-stone-600">
+            Share your date, city and guest count — we will come back to you
+            with a tailored plan.
+          </p>
+          <BaseButton as="a" href="/enquire" variant="primary" size="lg" class="mt-8">
+            Start an Enquiry
           </BaseButton>
         </div>
       </div>

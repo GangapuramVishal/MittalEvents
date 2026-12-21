@@ -20,7 +20,7 @@ const trustItems = computed(() => {
 </script>
 
 <template>
-  <section v-if="trustItems.length > 0" class="py-24 md:py-32 border-t border-ivory-200" aria-label="Trust strip">
+  <section v-if="trustItems.length > 0" class="py-12 md:py-16 border-t border-ivory-200" aria-label="Trust strip">
     <div class="container mx-auto px-5 md:px-8">
       <div class="grid grid-cols-1 md:grid-cols-4 gap-y-8 gap-x-6">
         <div v-for="(item, i) in trustItems" :key="i" class="text-center">

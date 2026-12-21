@@ -113,7 +113,7 @@ screen must conform.
 - Contrast rule: **never gold body text on ivory**. Body copy is `ink-800` /
   `stone-600` on light; `ivory-100` / `stone-400` on dark.
 - Radii: 2px. Borders: 1px hairlines. No rounded "bubbly" cards.
-- Spacing rhythm: section `py-24 md:py-32`; container `max-w-[1240px] px-5 md:px-8`.
+- Spacing rhythm: section `py-12 md:py-16`; container `max-w-[1240px] px-5 md:px-8`.
 - Use existing primitives from `app/components/ui/`. If a primitive is missing,
   add it to `ui/` and reuse it — never style a one-off button inline.
 - Motion: reveal 16px + fade, 700ms, `--ease-luxe`, 80ms stagger. Respect

@@ -3,13 +3,14 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "nuxt dev",
-    "build": "nuxt build",
-    "preview": "nuxt preview",
-    "typecheck": "nuxt prepare && vue-tsc --noEmit",
-    "postinstall": "nuxt prepare",
+    "dev": "node --use-system-ca node_modules/nuxt/bin/nuxt.mjs dev",
+    "build": "node --use-system-ca node_modules/nuxt/bin/nuxt.mjs build",
+    "preview": "node --use-system-ca node_modules/nuxt/bin/nuxt.mjs preview",
+    "typecheck": "node --use-system-ca node_modules/nuxt/bin/nuxt.mjs prepare && vue-tsc --noEmit",
+    "postinstall": "node --use-system-ca node_modules/nuxt/bin/nuxt.mjs prepare",
     "prisma": "prisma",
-    "seed": "tsx prisma/seed.ts"
+    "seed": "tsx prisma/seed.ts",
+    "generate": "node --use-system-ca node_modules/prisma/build/index.js generate"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"

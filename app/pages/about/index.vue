@@ -10,8 +10,7 @@ import SectionHeading from '~/components/ui/SectionHeading.vue'
 import GoldRule from '~/components/ui/GoldRule.vue'
 import { useSeo } from '~/composables/useSeo'
 
-// Transparent header over the dark hero, light bar on scroll (SiteHeader).
-definePageMeta({ headerTheme: 'overlay' })
+definePageMeta({ pageBackdrop: true })
 
 const { blocks } = useContent()
 const { achievements } = useAchievements()
@@ -96,27 +95,22 @@ function initials(name: string): string {
     .join('')
     .slice(0, 2)
 }
-
-const heroDarkGradient =
-  'linear-gradient(135deg, var(--color-ink-950) 0%, var(--color-ink-800) 45%, var(--color-ink-950) 100%)'
 </script>
 
 <template>
   <div>
-    <!-- Hero: dark atmospheric band, H1 from content block -->
-    <section class="relative w-full overflow-hidden py-24 md:py-32">
-      <div class="absolute inset-0" :style="{ background: heroDarkGradient }" aria-hidden="true" />
+    <!-- Hero: sits on the shared faded page backdrop, H1 from content block -->
+    <section class="relative w-full pt-28 pb-12 md:pt-36 md:pb-16">
       <div class="relative container mx-auto px-5 md:px-8">
         <div class="max-w-3xl mx-auto text-center">
           <SectionHeading
             as="h1"
-            tone="dark"
             class="mt-6 mb-6"
             style="font-size: clamp(2.75rem, 7vw, 5.25rem); line-height: 1.02;"
           >
             {{ heroHeading }}
           </SectionHeading>
-          <p class="mt-6 text-lg md:text-xl text-ivory-100 leading-relaxed font-sans max-w-xl mx-auto">
+          <p class="mt-6 text-lg md:text-xl text-black leading-relaxed font-sans max-w-xl mx-auto">
             {{ heroSubheading }}
           </p>
         </div>
@@ -124,7 +118,7 @@ const heroDarkGradient =
     </section>
 
     <!-- Founders story: three typographic cards with initials monogram -->
-    <section class="py-24 md:py-32 bg-ivory-100">
+    <section class="py-12 md:py-16 bg-ivory-100">
       <div class="container mx-auto px-5 md:px-8">
         <div class="mb-16 text-center">
           <EyebrowLabel>{{ foundersEyebrow }}</EyebrowLabel>
@@ -168,7 +162,7 @@ const heroDarkGradient =
     </section>
 
     <!-- Values / why-us section (editable content blocks) -->
-    <section v-if="reasons.length > 0" class="py-24 md:py-32">
+    <section v-if="reasons.length > 0" class="py-12 md:py-16">
       <div class="container mx-auto px-5 md:px-8">
         <div class="mb-16 text-center">
           <EyebrowLabel>{{ valuesEyebrow }}</EyebrowLabel>
@@ -197,7 +191,7 @@ const heroDarkGradient =
     </section>
 
     <!-- Capabilities recap linked to /services -->
-    <section class="py-24 md:py-32 bg-ivory-100">
+    <section class="py-12 md:py-16 bg-ivory-100">
       <div class="container mx-auto px-5 md:px-8">
         <div class="mb-12 text-center">
           <EyebrowLabel>{{ capEyebrow }}</EyebrowLabel>
@@ -237,7 +231,7 @@ const heroDarkGradient =
     </section>
 
     <!-- Stats strip only if achievements exist -->
-    <section v-if="hasAchievements" class="py-24 md:py-32 border-t border-ivory-200">
+    <section v-if="hasAchievements" class="py-12 md:py-16 border-t border-ivory-200">
       <div class="container mx-auto px-5 md:px-8">
         <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6 gap-8 md:gap-12">
           <div v-for="ach in achievements" :key="ach.id" class="text-center">

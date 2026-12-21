@@ -105,7 +105,7 @@ Body text on light surfaces is `ink-800` / `stone-600`.
 
 ### Layout
 - Container `max-w-[1240px]`, padding `px-5 md:px-8`
-- Section rhythm `py-24 md:py-32`
+- Section rhythm `py-12 md:py-16`
 - Radii: 2px on cards/inputs/buttons (sharp, formal)
 - Borders: 1px hairlines only — ivory-200 on light, `white/8` on dark
 - Grids: 4:5 portrait for portfolio cards, 16:9 heroes, 1:1 media library

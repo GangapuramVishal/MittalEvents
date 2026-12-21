@@ -5,6 +5,8 @@ import SectionHeading from '~/components/ui/SectionHeading.vue'
 import GoldRule from '~/components/ui/GoldRule.vue'
 import { useSeo } from '~/composables/useSeo'
 
+definePageMeta({ pageBackdrop: true })
+
 const { blocks } = useContent()
 
 const title = computed(() =>
@@ -28,7 +30,7 @@ useSeo({
 </script>
 
 <template>
-  <section class="py-24 md:py-32">
+  <section class="pt-28 pb-12 md:pt-36 md:pb-16">
     <div class="container mx-auto px-5 md:px-8">
       <div class="max-w-3xl mx-auto">
         <SectionHeading class="mb-8" :as="'h1'">
