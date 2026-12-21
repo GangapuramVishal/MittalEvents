@@ -16,7 +16,7 @@ const heading = computed(() => props.blocks['home.featured.heading']?.value ?? '
 </script>
 
 <template>
-  <section v-if="hasEvents" class="py-24 md:py-32">
+  <section v-if="hasEvents" class="py-12 md:py-16">
     <div class="container mx-auto px-5 md:px-8">
       <div class="mb-12 text-center">
         <EyebrowLabel>{{ eyebrow }}</EyebrowLabel>

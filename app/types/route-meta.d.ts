@@ -9,6 +9,8 @@ declare module 'vue-router' {
      * - 'solid' (default): light blurred bar from the start.
      */
     headerTheme?: 'overlay' | 'solid'
+    /** Renders the faded decorative image behind the top of the page (child pages only). */
+    pageBackdrop?: boolean
   }
 }
 

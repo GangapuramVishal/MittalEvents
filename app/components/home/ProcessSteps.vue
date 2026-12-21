@@ -30,7 +30,7 @@ const heading = computed(() => props.blocks['home.process.heading']?.value ?? 'H
 </script>
 
 <template>
-  <section class="py-24 md:py-32">
+  <section class="py-12 md:py-16">
     <div class="container mx-auto px-5 md:px-8">
       <div class="mb-12 text-center">
         <EyebrowLabel>{{ eyebrow }}</EyebrowLabel>

@@ -8,7 +8,7 @@ import { useAchievements } from '~/composables/useAchievements'
 import { useTestimonials } from '~/composables/useTestimonials'
 
 import HeroSection from '~/components/home/HeroSection.vue'
-import TrustStrip from '~/components/home/TrustStrip.vue'
+// import TrustStrip from '~/components/home/TrustStrip.vue'
 import ServicesGrid from '~/components/home/ServicesGrid.vue'
 import CapabilitiesRow from '~/components/home/CapabilitiesRow.vue'
 import FeaturedWork from '~/components/home/FeaturedWork.vue'
@@ -50,7 +50,8 @@ useSeo({
 <template>
   <div>
     <HeroSection :settings="settings" :blocks="blocks" />
-    <TrustStrip :blocks="blocks" />
+    <!-- TrustStrip -->
+    <!-- <TrustStrip :blocks="blocks" /> -->
     <ServicesGrid :services="services" :blocks="blocks" />
     <CapabilitiesRow :capabilities="capabilities" :blocks="blocks" />
     <FeaturedWork v-if="events.length > 0" :events="events" :blocks="blocks" />

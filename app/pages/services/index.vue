@@ -15,6 +15,8 @@ import {
   useStructuredData,
 } from '~/composables/useStructuredData'
 
+definePageMeta({ pageBackdrop: true })
+
 const { services } = useServices()
 const { capabilities } = useCapabilities()
 const { blocks } = useContent()
@@ -42,12 +44,12 @@ useStructuredData(computed(() => buildBreadcrumbSchema([
 <template>
   <div>
     <!-- Intro + 3x3 service grid -->
-    <section class="py-24 md:py-32">
+    <section class="pt-28 pb-12 md:pt-36 md:pb-16">
       <div class="container mx-auto px-5 md:px-8">
         <div class="mb-16 text-center">
           <EyebrowLabel>{{ eyebrow }}</EyebrowLabel>
           <SectionHeading as="h1" class="mt-4">{{ heading }}</SectionHeading>
-          <p v-if="intro" class="mt-6 text-lg md:text-xl text-stone-600 leading-relaxed max-w-2xl mx-auto">
+          <p v-if="intro" class="mt-6 text-lg md:text-xl text-black leading-relaxed max-w-2xl mx-auto">
             {{ intro }}
           </p>
         </div>
@@ -57,25 +59,48 @@ useStructuredData(computed(() => buildBreadcrumbSchema([
             v-for="svc in services"
             :key="svc.id"
             :to="`/services/${svc.slug}`"
-            class="group flex flex-col rounded-[2px] border border-ivory-200 bg-white p-8 hover:border-gold-500 hover:-translate-y-[2px] transition-all duration-300"
+            class="group relative flex min-h-64 flex-col justify-between gap-8 overflow-hidden rounded-xs border border-gold-700/40 bg-linear-to-b from-ink-600 via-ink-800 to-ink-950 p-6 shadow-xl shadow-ink-950/30 transition-all duration-500 ease-luxe hover:-translate-y-1 hover:border-gold-400 hover:shadow-2xl hover:shadow-gold-500/25 md:min-h-72 md:p-8"
             :aria-label="`Service: ${svc.name}`"
           >
-            <div class="h-14 w-14 flex items-center justify-center rounded-[2px] border border-ivory-200 text-gold-700 mb-5 group-hover:border-gold-400 transition-colors">
-              <component :is="resolveIcon(svc.icon)" class="h-7 w-7" aria-hidden="true" />
+            <span
+              aria-hidden="true"
+              class="pointer-events-none absolute inset-x-0 top-0 h-px bg-linear-to-r from-transparent via-gold-300 to-transparent"
+            />
+            <span
+              aria-hidden="true"
+              class="pointer-events-none absolute inset-0 bg-linear-to-t from-gold-900/70 via-transparent to-transparent opacity-0 transition-opacity duration-500 ease-luxe group-hover:opacity-100"
+            />
+            <span
+              aria-hidden="true"
+              class="pointer-events-none absolute inset-2 rounded-xs border border-gold-400/15 transition-colors duration-500 group-hover:border-gold-400/50"
+            />
+
+            <div class="relative flex h-12 w-12 items-center justify-center rounded-xs border border-gold-500/50 bg-ink-900/60 text-gold-300 transition-colors duration-500 group-hover:border-gold-300 group-hover:text-gold-200">
+              <component :is="resolveIcon(svc.icon)" class="h-6 w-6" aria-hidden="true" />
             </div>
-            <h2 class="font-display text-xl font-medium leading-snug text-ink-900 group-hover:text-gold-700 transition-colors">
-              {{ svc.name }}
-            </h2>
-            <p class="mt-3 text-sm leading-relaxed text-stone-600 line-clamp-3 flex-1">
-              {{ svc.shortDescription }}
-            </p>
+
+            <div class="relative">
+              <h2 class="font-display text-xl font-medium leading-snug text-ivory-100">
+                {{ svc.name }}
+              </h2>
+              <p v-if="svc.shortDescription" class="mt-2 line-clamp-3 text-sm leading-relaxed text-stone-400">
+                {{ svc.shortDescription }}
+              </p>
+              <span class="mt-4 inline-flex min-h-11 items-center gap-2 text-[11px] font-medium uppercase tracking-widest text-gold-300">
+                Know more
+                <span
+                  aria-hidden="true"
+                  class="transition-transform duration-500 ease-luxe group-hover:translate-x-1"
+                >&rarr;</span>
+              </span>
+            </div>
           </NuxtLink>
         </div>
       </div>
     </section>
 
     <!-- 6 capability cards -->
-    <section class="py-24 md:py-32 bg-ivory-100">
+    <section class="py-12 md:py-16 bg-ivory-100">
       <div class="container mx-auto px-5 md:px-8">
         <div class="mb-12 text-center">
           <EyebrowLabel>{{ capEyebrow }}</EyebrowLabel>

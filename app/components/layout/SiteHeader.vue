@@ -268,84 +268,94 @@ const whatsappHref = computed(() =>
       </div>
     </div>
 
-    <!-- Mobile drawer -->
-    <div
-      v-if="menuOpen"
-      id="mobile-nav-drawer"
-      role="dialog"
-      aria-modal="true"
-      aria-label="Menu"
-      class="fixed inset-y-0 left-0 z-50 w-full md:hidden bg-ink-950/95 backdrop-blur-md border-r border-white/10"
-    >
-      <div class="flex items-center justify-between px-5 py-4 border-b border-white/10">
-        <span class="flex items-center gap-3">
-          <NuxtImg src="/logo-mark.png" width="64" height="64" alt="" aria-hidden="true" class="h-16 w-16 shrink-0" />
-          <span class="font-display text-2xl font-semibold text-ivory-100">MITTAL<span class="font-sans text-xs tracking-widest"> EVENTS</span></span>
-        </span>
-        <button
-          ref="drawerClose"
-          type="button"
-          @click="closeMenu"
-          class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[2px] border border-white/10 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-gold-500 focus-visible:outline-offset-2"
-          aria-label="Close menu"
+    <!-- Mobile drawer.
+         Teleported to <body> on purpose: once scrolled, the header gets
+         `backdrop-blur-md`, and an element with a backdrop-filter becomes
+         the containing block for its fixed-position descendants. Left
+         inside <header>, `fixed inset-y-0` resolved against the ~70px bar
+         instead of the viewport, so the drawer collapsed to a sliver and
+         looked like it had not opened. -->
+    <ClientOnly>
+      <Teleport to="body">
+        <div
+          v-if="menuOpen"
+          id="mobile-nav-drawer"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Menu"
+          class="fixed inset-y-0 left-0 z-50 w-full md:hidden bg-ink-950/95 backdrop-blur-md border-r border-white/10"
         >
-          <X class="h-5 w-5 text-ivory-100" aria-hidden="true" />
-        </button>
-      </div>
-      <nav class="px-5 py-6 space-y-1" aria-label="Mobile">
-        <ul>
-          <li v-for="item in NAV_ITEMS" :key="item.to">
-            <NuxtLink
-              :to="item.to"
-              class="flex min-h-[44px] items-center px-4 py-3 rounded-[2px] text-sm font-medium font-sans text-ivory-100 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-gold-500 focus-visible:outline-offset-2"
+          <div class="flex items-center justify-between px-5 py-4 border-b border-white/10">
+            <span class="flex items-center gap-3">
+              <NuxtImg src="/logo-mark.png" width="64" height="64" alt="" aria-hidden="true" class="h-16 w-16 shrink-0" />
+              <span class="font-display text-2xl font-semibold text-ivory-100">MITTAL<span class="font-sans text-xs tracking-widest"> EVENTS</span></span>
+            </span>
+            <button
+              ref="drawerClose"
+              type="button"
               @click="closeMenu"
+              class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[2px] border border-white/10 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-gold-500 focus-visible:outline-offset-2"
+              aria-label="Close menu"
             >
-              {{ item.label }}
-            </NuxtLink>
-          </li>
-          <li v-if="user">
-            <NuxtLink
-              to="/admin"
-              class="flex min-h-[44px] items-center px-4 py-3 rounded-[2px] text-sm font-medium font-sans text-gold-300 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-gold-500 focus-visible:outline-offset-2"
-              @click="closeMenu"
-            >
-              Admin
-            </NuxtLink>
-          </li>
-        </ul>
-        <div v-if="instagramUrl || whatsappHref || youtubeUrl" class="flex items-center gap-2 px-4 pt-6">
-          <a
-            v-if="instagramUrl"
-            :href="instagramUrl"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="Mittal Events on Instagram"
-            class="inline-flex h-11 w-11 items-center justify-center rounded-[2px] text-ivory-100 hover:text-gold-300 focus-visible:outline-2 focus-visible:outline-gold-500 focus-visible:outline-offset-2"
-          >
-            <InstagramIcon class="h-5 w-5" />
-          </a>
-          <a
-            v-if="whatsappHref"
-            :href="whatsappHref"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="Message Mittal Events on WhatsApp"
-            class="inline-flex h-11 w-11 items-center justify-center rounded-[2px] text-ivory-100 hover:text-gold-300 focus-visible:outline-2 focus-visible:outline-gold-500 focus-visible:outline-offset-2"
-          >
-            <WhatsAppIcon class="h-5 w-5" />
-          </a>
-          <a
-            v-if="youtubeUrl"
-            :href="youtubeUrl"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="Mittal Events on YouTube"
-            class="inline-flex h-11 w-11 items-center justify-center rounded-[2px] text-ivory-100 hover:text-gold-300 focus-visible:outline-2 focus-visible:outline-gold-500 focus-visible:outline-offset-2"
-          >
-            <YoutubeIcon class="h-5 w-5" />
-          </a>
+              <X class="h-5 w-5 text-ivory-100" aria-hidden="true" />
+            </button>
+          </div>
+          <nav class="px-5 py-6 space-y-1" aria-label="Mobile">
+            <ul>
+              <li v-for="item in NAV_ITEMS" :key="item.to">
+                <NuxtLink
+                  :to="item.to"
+                  class="flex min-h-[44px] items-center px-4 py-3 rounded-[2px] text-sm font-medium font-sans text-ivory-100 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-gold-500 focus-visible:outline-offset-2"
+                  @click="closeMenu"
+                >
+                  {{ item.label }}
+                </NuxtLink>
+              </li>
+              <li v-if="user">
+                <NuxtLink
+                  to="/admin"
+                  class="flex min-h-[44px] items-center px-4 py-3 rounded-[2px] text-sm font-medium font-sans text-gold-300 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-gold-500 focus-visible:outline-offset-2"
+                  @click="closeMenu"
+                >
+                  Admin
+                </NuxtLink>
+              </li>
+            </ul>
+            <div v-if="instagramUrl || whatsappHref || youtubeUrl" class="flex items-center gap-2 px-4 pt-6">
+              <a
+                v-if="instagramUrl"
+                :href="instagramUrl"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Mittal Events on Instagram"
+                class="inline-flex h-11 w-11 items-center justify-center rounded-[2px] text-ivory-100 hover:text-gold-300 focus-visible:outline-2 focus-visible:outline-gold-500 focus-visible:outline-offset-2"
+              >
+                <InstagramIcon class="h-5 w-5" />
+              </a>
+              <a
+                v-if="whatsappHref"
+                :href="whatsappHref"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Message Mittal Events on WhatsApp"
+                class="inline-flex h-11 w-11 items-center justify-center rounded-[2px] text-ivory-100 hover:text-gold-300 focus-visible:outline-2 focus-visible:outline-gold-500 focus-visible:outline-offset-2"
+              >
+                <WhatsAppIcon class="h-5 w-5" />
+              </a>
+              <a
+                v-if="youtubeUrl"
+                :href="youtubeUrl"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Mittal Events on YouTube"
+                class="inline-flex h-11 w-11 items-center justify-center rounded-[2px] text-ivory-100 hover:text-gold-300 focus-visible:outline-2 focus-visible:outline-gold-500 focus-visible:outline-offset-2"
+              >
+                <YoutubeIcon class="h-5 w-5" />
+              </a>
+            </div>
+          </nav>
         </div>
-      </nav>
-    </div>
+      </Teleport>
+    </ClientOnly>
   </header>
 </template>

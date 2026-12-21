@@ -19,6 +19,8 @@ import {
   useStructuredData,
 } from '~/composables/useStructuredData'
 
+definePageMeta({ pageBackdrop: true })
+
 const route = useRoute()
 const router = useRouter()
 
@@ -87,12 +89,12 @@ function changePage(next: number) {
 
 <template>
   <div>
-    <section class="py-24 md:py-32">
+    <section class="pt-28 pb-12 md:pt-36 md:pb-16">
       <div class="container mx-auto px-5 md:px-8">
         <div class="mb-12 text-center">
           <EyebrowLabel>{{ eyebrow }}</EyebrowLabel>
           <SectionHeading as="h1" class="mt-4">{{ heading }}</SectionHeading>
-          <p v-if="intro" class="mt-6 text-lg md:text-xl text-stone-600 leading-relaxed max-w-2xl mx-auto">
+          <p v-if="intro" class="mt-6 text-lg md:text-xl text-black leading-relaxed max-w-2xl mx-auto">
             {{ intro }}
           </p>
 
