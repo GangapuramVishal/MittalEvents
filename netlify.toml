@@ -1,0 +1,3 @@
+[build.environment]
+  # The Supabase project URL is public (shipped to browsers in runtimeConfig.public).
+  SECRETS_SCAN_OMIT_KEYS = "SUPABASE_URL"

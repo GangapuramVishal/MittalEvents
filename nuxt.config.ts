@@ -47,6 +47,13 @@ export default defineNuxtConfig({
   // Public runtime config (REQ-019). Env wins; DB values (site_settings)
   // take precedence over these for ga/gsc at render time (REQ-020 loads GA4).
   runtimeConfig: {
+    // Empty defaults stop @nuxtjs/supabase inlining build-time env values
+    // into the Nitro bundle (Netlify secrets scan fails the build on that).
+    // Real values come from NUXT_SUPABASE_SECRET_KEY / NUXT_SUPABASE_SERVICE_KEY at runtime.
+    supabase: {
+      secretKey: '',
+      serviceKey: '',
+    },
     public: {
       siteUrl: '',
       gaMeasurementId: '',
