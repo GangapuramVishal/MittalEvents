@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "dev": "node --use-system-ca node_modules/nuxt/bin/nuxt.mjs dev",
-    "build": "node --use-system-ca node_modules/nuxt/bin/nuxt.mjs build",
+    "build": "node --use-system-ca node_modules/prisma/build/index.js generate && node --use-system-ca node_modules/nuxt/bin/nuxt.mjs build",
     "preview": "node --use-system-ca node_modules/nuxt/bin/nuxt.mjs preview",
     "typecheck": "node --use-system-ca node_modules/nuxt/bin/nuxt.mjs prepare && vue-tsc --noEmit",
     "postinstall": "node --use-system-ca node_modules/nuxt/bin/nuxt.mjs prepare",
