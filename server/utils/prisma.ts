@@ -14,9 +14,14 @@
  * singleton is shared across hot reloads.
  */
 
-import { PrismaClient } from '@prisma/client'
+import prismaPkg from '@prisma/client'
+import type { PrismaClient as PrismaClientType } from '@prisma/client'
 import { PrismaPg } from '@prisma/adapter-pg'
 import pg from 'pg'
+
+// @prisma/client is CommonJS; Node ESM (Netlify/Nitro output) can't resolve
+// named exports from it, so destructure from the default export.
+const { PrismaClient } = prismaPkg
 
 // `pg` ships its own types; ensure @types/pg is present (pulled transitively
 // by @prisma/adapter-pg in the lockfile).
@@ -30,7 +35,7 @@ const pool = new pg.Pool({
 const adapter = new PrismaPg(pool)
 
 // Global cache to survive HMR during `nuxt dev`. The flag is server-only.
-const globalForPrisma = globalThis as unknown as { prisma?: PrismaClient }
+const globalForPrisma = globalThis as unknown as { prisma?: PrismaClientType }
 
 export const prisma =
   globalForPrisma.prisma ??
