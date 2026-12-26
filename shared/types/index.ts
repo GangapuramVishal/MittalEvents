@@ -34,6 +34,7 @@ export interface ServiceSummary {
   tagline: string | null
   shortDescription: string | null
   icon: string | null
+  thumbnailUrl: string | null
   sortOrder: number
 }
 
@@ -254,6 +255,7 @@ export interface AdminServiceDetail {
   description: string
   icon: string | null
   heroImageUrl: string | null
+  thumbnailUrl: string | null
   seoTitle: string | null
   seoDescription: string | null
   isActive: boolean

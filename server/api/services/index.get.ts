@@ -12,6 +12,7 @@ export default defineEventHandler(async (event) => {
         tagline: true,
         shortDescription: true,
         icon: true,
+        thumbnailUrl: true,
         sortOrder: true,
       },
     })

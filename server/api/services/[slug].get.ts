@@ -26,6 +26,7 @@ export default defineEventHandler(async (event) => {
         description: service.description,
         icon: service.icon,
         heroImageUrl: service.heroImageUrl,
+        thumbnailUrl: service.thumbnailUrl,
         seoTitle: service.seoTitle,
         seoDescription: service.seoDescription,
         capabilities: service.capabilities.map((sc) => sc.capability),

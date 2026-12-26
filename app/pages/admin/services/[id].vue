@@ -46,6 +46,7 @@ const deleting = ref(false)
 const saveError = ref('')
 const saveSuccess = ref('')
 const showMediaPicker = ref(false)
+const showThumbnailMediaPicker = ref(false)
 
 const capabilities = ref<AdminCapability[]>([])
 const name = ref('')
@@ -56,6 +57,7 @@ const shortDescription = ref('')
 const description = ref('')
 const icon = ref('')
 const heroImageUrl = ref('')
+const thumbnailUrl = ref('')
 const seoTitle = ref('')
 const seoDescription = ref('')
 const isActive = ref(true)
@@ -100,6 +102,7 @@ function applyService(data: AdminServiceDetail) {
   description.value = data.description
   icon.value = data.icon ?? ''
   heroImageUrl.value = data.heroImageUrl ?? ''
+  thumbnailUrl.value = data.thumbnailUrl ?? ''
   seoTitle.value = data.seoTitle ?? ''
   seoDescription.value = data.seoDescription ?? ''
   isActive.value = data.isActive
@@ -151,6 +154,7 @@ async function saveService() {
     description: description.value.trim(),
     icon: icon.value.trim() || null,
     heroImageUrl: heroImageUrl.value.trim() || null,
+    thumbnailUrl: thumbnailUrl.value.trim() || null,
     seoTitle: seoTitle.value.trim() || null,
     seoDescription: seoDescription.value.trim() || null,
     isActive: isActive.value,
@@ -306,6 +310,20 @@ onMounted(loadPage)
         </FormField>
         <div v-if="showMediaPicker" class="rounded-[2px] border border-ivory-200 p-3">
           <MediaPicker @select="(payload) => { heroImageUrl = payload.url; showMediaPicker = false }" />
+        </div>
+
+        <FormField label="Card Thumbnail URL" html-for="service-thumbnail">
+          <div class="flex flex-wrap gap-2">
+            <div class="min-w-[220px] flex-1">
+              <BaseInput id="service-thumbnail" v-model="thumbnailUrl" type="url" inputmode="url" :maxlength="2048" :disabled="saving" />
+            </div>
+            <BaseButton type="button" variant="secondary" :disabled="saving" @click="showThumbnailMediaPicker = !showThumbnailMediaPicker">
+              Choose from Media Library
+            </BaseButton>
+          </div>
+        </FormField>
+        <div v-if="showThumbnailMediaPicker" class="rounded-[2px] border border-ivory-200 p-3">
+          <MediaPicker @select="(payload) => { thumbnailUrl = payload.url; showThumbnailMediaPicker = false }" />
         </div>
 
         <fieldset>
