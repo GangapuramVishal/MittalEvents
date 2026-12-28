@@ -14,7 +14,7 @@ definePageMeta({
   middleware: 'admin',
 })
 
-useSeoMeta({ title: 'Service — Mittal Events Admin' })
+useSeoMeta({ title: 'Service - Mittal Events Admin' })
 
 interface ServiceDetailResponse {
   success: boolean

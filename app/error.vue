@@ -71,7 +71,7 @@ function goHome(): void {
 
     <footer class="border-t border-ivory-200 py-6">
       <p class="text-center font-sans text-sm text-stone-600">
-        Mittal Events — Every Occasion Deserves Extraordinary
+        Mittal Events - Every Occasion Deserves Extraordinary
       </p>
     </footer>
   </div>

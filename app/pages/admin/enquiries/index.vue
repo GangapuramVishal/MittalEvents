@@ -19,7 +19,7 @@ definePageMeta({
   middleware: 'admin',
 })
 
-useSeoMeta({ title: 'Enquiries — Mittal Events Admin' })
+useSeoMeta({ title: 'Enquiries - Mittal Events Admin' })
 
 interface EnquiryListResponse {
   success: boolean

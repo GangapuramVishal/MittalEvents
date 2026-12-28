@@ -14,7 +14,7 @@ definePageMeta({
   middleware: 'admin',
 })
 
-useSeoMeta({ title: 'Content — Mittal Events Admin' })
+useSeoMeta({ title: 'Content - Mittal Events Admin' })
 
 interface ContentBlockListResponse {
   success: boolean

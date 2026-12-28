@@ -14,7 +14,7 @@ definePageMeta({
   middleware: 'admin',
 })
 
-useSeoMeta({ title: 'Achievements — Mittal Events Admin' })
+useSeoMeta({ title: 'Achievements - Mittal Events Admin' })
 
 interface AchievementListResponse {
   success: boolean
