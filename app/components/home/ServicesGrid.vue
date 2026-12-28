@@ -47,7 +47,7 @@ const FAN_CLASSES = [
           :to="`/services/${service.slug}`"
           :aria-label="`Service: ${service.name}`"
           :class="[
-            'group relative flex h-64.5 w-44 shrink-0 snap-center flex-col justify-between overflow-hidden rounded-xs border border-gold-700/40 bg-linear-to-b from-ink-600 via-ink-800 to-ink-950 p-4 shadow-xl shadow-ink-950/30',
+            'group relative flex h-64.5 w-44 shrink-0 snap-center flex-col justify-between overflow-hidden rounded-2xl border border-gold-700/40 bg-linear-to-b from-ink-600 via-ink-800 to-ink-950 p-4 shadow-xl shadow-ink-950/30',
             'transition-all duration-500 ease-luxe',
             'md:h-68.5 md:w-auto md:flex-1 md:snap-align-none',
             'md:not-first:-ml-5 lg:h-72.5 lg:not-first:-ml-8',
@@ -56,6 +56,31 @@ const FAN_CLASSES = [
             FAN_CLASSES[index],
           ]"
         >
+          <!-- Thumbnail paints first so the gold overlays render on top of it. -->
+          <NuxtImg
+            v-if="service.thumbnailUrl"
+            :src="service.thumbnailUrl"
+            :alt="service.name"
+            format="webp"
+            width="400"
+            height="600"
+            loading="lazy"
+            class="absolute inset-0 rounded-2xl object-cover"
+          />
+          <!-- Bottom scrim keeps the name readable over any uploaded photo. -->
+          <span
+            v-if="service.thumbnailUrl"
+            aria-hidden="true"
+            class="pointer-events-none absolute inset-0 bg-linear-to-t from-ink-950/80 via-ink-950/20 to-transparent"
+          />
+          <div
+            v-else
+            class="relative z-10 flex h-12 w-12 items-center justify-center rounded-2xl border border-gold-500/50 bg-ink-900/60 text-gold-300 transition-colors duration-500 group-hover:border-gold-300 group-hover:text-gold-200"
+          >
+            <component :is="resolveIcon(service.icon)" class="h-5 w-5" aria-hidden="true" />
+          </div>
+
+          <!-- Gold overlay spans on top of the image -->
           <span
             aria-hidden="true"
             class="pointer-events-none absolute inset-x-0 top-0 h-px bg-linear-to-r from-transparent via-gold-300 to-transparent"
@@ -66,14 +91,10 @@ const FAN_CLASSES = [
           />
           <span
             aria-hidden="true"
-            class="pointer-events-none absolute inset-2 rounded-xs border border-gold-400/15 transition-colors duration-500 group-hover:border-gold-400/50"
+            class="pointer-events-none absolute inset-2 rounded-2xl border border-gold-400/15 transition-colors duration-500 group-hover:border-gold-400/50"
           />
 
-          <div class="relative flex h-10 w-10 items-center justify-center rounded-xs border border-gold-500/50 bg-ink-900/60 text-gold-300 transition-colors duration-500 group-hover:border-gold-300 group-hover:text-gold-200">
-            <component :is="resolveIcon(service.icon)" class="h-5 w-5" aria-hidden="true" />
-          </div>
-
-          <div class="relative">
+          <div class="relative mt-auto">
             <h3 class="font-display text-base font-medium leading-snug text-ivory-100 lg:text-lg">
               {{ service.name }}
             </h3>

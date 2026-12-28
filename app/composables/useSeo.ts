@@ -54,7 +54,7 @@ export function useSeo(options: SeoOptions): void {
     const rawTitle = toValue(options.title)?.trim()
     if (!rawTitle) {
       const tagline = settings.value?.tagline?.trim()
-      return tagline ? `${name} — ${tagline}` : name
+      return tagline ? `${name} - ${tagline}` : name
     }
     return rawTitle.includes(name) ? rawTitle : `${rawTitle} | ${name}`
   })

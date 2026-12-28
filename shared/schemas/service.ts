@@ -49,6 +49,7 @@ export const serviceSchema = z.object({
   description: z.string().trim().min(1, 'Description is required').max(10000, 'Must not exceed 10000 characters'),
   icon: optionalText(60),
   heroImageUrl: optionalUrl(2048),
+  thumbnailUrl: optionalUrl(2048),
   seoTitle: optionalText(160),
   seoDescription: optionalText(320),
   isActive: z.boolean(),

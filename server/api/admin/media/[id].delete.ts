@@ -43,7 +43,7 @@ export default defineEventHandler(async (event) => {
           take: MAX_LISTED_USAGES,
         }),
         prisma.service.findMany({
-          where: { OR: [{ heroImageUrl: url }, { heroImageUrl: thumbUrl }] },
+          where: { OR: [{ heroImageUrl: url }, { heroImageUrl: thumbUrl }, { thumbnailUrl: url }, { thumbnailUrl: thumbUrl }] },
           select: { name: true, slug: true },
           take: MAX_LISTED_USAGES,
         }),
@@ -65,7 +65,7 @@ export default defineEventHandler(async (event) => {
         (cover) => `cover image of portfolio event “${cover.title}” (/${cover.slug})`,
       ),
       ...serviceHeroes.map(
-        (service) => `hero image of service “${service.name}” (/services/${service.slug})`,
+        (service) => `hero image or card thumbnail of service “${service.name}” (/services/${service.slug})`,
       ),
       ...contentBlocks.map(
         (block) => `content block “${block.label || block.key}”`,

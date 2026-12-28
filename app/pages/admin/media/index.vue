@@ -14,7 +14,7 @@ definePageMeta({
   middleware: 'admin',
 })
 
-useSeoMeta({ title: 'Media — Mittal Events Admin' })
+useSeoMeta({ title: 'Media - Mittal Events Admin' })
 
 interface MediaListResponse {
   success: boolean

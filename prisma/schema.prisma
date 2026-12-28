@@ -94,6 +94,7 @@ model Service {
   description      String
   icon             String?
   heroImageUrl     String?
+  thumbnailUrl     String?  // Card thumbnail for home page Signature Services grid; edited in Admin → Services
   seoTitle         String?
   seoDescription   String?
   isActive         Boolean  @default(true)

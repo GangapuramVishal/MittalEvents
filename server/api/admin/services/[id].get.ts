@@ -19,6 +19,7 @@ export default defineEventHandler(async (event) => {
         description: true,
         icon: true,
         heroImageUrl: true,
+        thumbnailUrl: true,
         seoTitle: true,
         seoDescription: true,
         isActive: true,

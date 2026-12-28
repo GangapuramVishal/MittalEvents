@@ -16,7 +16,7 @@ definePageMeta({
   middleware: 'admin',
 })
 
-useSeoMeta({ title: 'Testimonials — Mittal Events Admin' })
+useSeoMeta({ title: 'Testimonials - Mittal Events Admin' })
 
 interface TestimonialListResponse {
   success: boolean

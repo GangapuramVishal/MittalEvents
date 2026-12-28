@@ -11,7 +11,7 @@ definePageMeta({
   middleware: 'admin',
 })
 
-useSeoMeta({ title: 'Dashboard — Mittal Events Admin' })
+useSeoMeta({ title: 'Dashboard - Mittal Events Admin' })
 
 interface DashboardResponse {
   success: boolean

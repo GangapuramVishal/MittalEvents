@@ -13,7 +13,7 @@ definePageMeta({
   middleware: 'admin',
 })
 
-useSeoMeta({ title: 'Portfolio — Mittal Events Admin' })
+useSeoMeta({ title: 'Portfolio - Mittal Events Admin' })
 
 interface PortfolioListResponse {
   success: boolean

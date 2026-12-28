@@ -35,7 +35,7 @@ useSeo({
     const name = settings.value?.businessName?.trim()
     const tagline = blocks.value['home.hero.tagline']?.value?.trim() || settings.value?.tagline?.trim()
     if (!name) return null
-    return tagline ? `${name} — ${tagline}` : name
+    return tagline ? `${name} - ${tagline}` : name
   }),
   description: computed(() =>
     blocks.value['home.hero.subheading']?.value?.trim()

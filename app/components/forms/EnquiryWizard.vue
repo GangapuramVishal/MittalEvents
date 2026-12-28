@@ -379,7 +379,7 @@ const navRowClass =
             <BaseTextarea
               id="message"
               v-model="form.message"
-              placeholder="Tell us about your event — theme, preferences, anything special."
+              placeholder="Tell us about your event - theme, preferences, anything special."
               :maxlength="800"
               :disabled="props.submitting"
               :error="attempted && messageError !== null"

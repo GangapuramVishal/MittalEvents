@@ -2,19 +2,19 @@
 import { computed } from 'vue'
 import { useContent } from '~/composables/useContent'
 import { useAchievements } from '~/composables/useAchievements'
-import { useCapabilities } from '~/composables/useCapabilities'
-import { resolveIcon } from '~/components/home/iconMap'
+import { useSiteSettings } from '~/composables/useSiteSettings'
 import BaseButton from '~/components/ui/BaseButton.vue'
 import EyebrowLabel from '~/components/ui/EyebrowLabel.vue'
 import SectionHeading from '~/components/ui/SectionHeading.vue'
 import GoldRule from '~/components/ui/GoldRule.vue'
 import { useSeo } from '~/composables/useSeo'
+import { Mail } from '@lucide/vue'
 
 definePageMeta({ pageBackdrop: true })
 
 const { blocks } = useContent()
 const { achievements } = useAchievements()
-const { capabilities } = useCapabilities()
+const { settings } = useSiteSettings()
 
 const heroHeading = computed(() =>
   blocks.value['about.hero.heading']?.value ?? 'Our Story',
@@ -34,7 +34,7 @@ const heroSubheading = computed(() =>
 )
 
 const foundersEyebrow = computed(() =>
-  blocks.value['about.founders.eyebrow']?.value ?? 'Meet Our Founders',
+  blocks.value['about.founders.eyebrow']?.value ?? 'Meet Our Directors',
 )
 const foundersHeading = computed(() =>
   blocks.value['about.founders.heading']?.value ??
@@ -44,12 +44,24 @@ const foundersHeading = computed(() =>
 type FounderKey = 'yash' | 'vishal' | 'kavya'
 
 const founders = computed(() => {
-  const order: FounderKey[] = ['yash', 'vishal', 'kavya']
+  const order: FounderKey[] = ['yash', 'kavya', 'vishal']
+  const roleFallbacks: Record<FounderKey, string> = {
+    yash: 'Founder & Director',
+    vishal: 'Director',
+    kavya: 'Director',
+  }
   return order.map((key) => ({
     key,
     name: blocks.value[`about.founder.${key}.name`]?.value ?? '',
-    role: blocks.value[`about.founder.${key}.role`]?.value ?? '',
+    role: blocks.value[`about.founder.${key}.role`]?.value ?? roleFallbacks[key],
     story: blocks.value[`about.founder.${key}.story`]?.value ?? '',
+    image: blocks.value[`about.founder.${key}.image`]?.value?.trim() ?? '',
+    // Per-director email from content blocks; falls back to the shared
+    // public email from site_settings (never hardcoded — CLAUDE.md §5).
+    email:
+      blocks.value[`about.founder.${key}.email`]?.value?.trim() ||
+      settings.value?.publicEmail?.trim() ||
+      '',
   }))
 })
 
@@ -61,19 +73,6 @@ const valuesEyebrow = computed(() =>
 )
 const valuesIntro = computed(() =>
   blocks.value['about.values.intro']?.value ?? '',
-)
-
-const capEyebrow = computed(() =>
-  blocks.value['about.capabilities.eyebrow']?.value ?? 'What We Offer',
-)
-const capHeading = computed(() =>
-  blocks.value['about.capabilities.heading']?.value ?? 'Our Capabilities',
-)
-const capIntro = computed(() =>
-  blocks.value['about.capabilities.intro']?.value ?? '',
-)
-const capLinkLabel = computed(() =>
-  blocks.value['about.capabilities.linkLabel']?.value ?? 'Explore All Services',
 )
 
 const reasons = computed(() => {
@@ -117,7 +116,7 @@ function initials(name: string): string {
       </div>
     </section>
 
-    <!-- Founders story: three typographic cards with initials monogram -->
+    <!-- Founders story: alternating split rows — monogram art panel + matter -->
     <section class="py-12 md:py-16 bg-ivory-100">
       <div class="container mx-auto px-5 md:px-8">
         <div class="mb-16 text-center">
@@ -126,30 +125,77 @@ function initials(name: string): string {
           <GoldRule class="mx-auto mt-8 mb-12 w-20" />
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-12">
+        <div class="flex flex-col gap-14 md:gap-20">
           <div
-            v-for="founder in founders"
+            v-for="(founder, index) in founders"
             :key="founder.key"
-            class="flex flex-col items-center text-center group"
+            class="grid grid-cols-1 items-center gap-8 md:grid-cols-2 md:gap-12 lg:gap-16"
           >
-            <!-- Initials monogram: two letters from the founder's name -->
+            <!-- Director art panel: uploaded photo (IMAGE_URL block) or
+                 typographic monogram fallback; gold hairline overlays on top -->
             <div
-              class="relative w-24 h-24 mb-6 rounded-[2px] border border-stone-200 bg-white flex items-center justify-center group-hover:border-gold-500 transition-colors duration-300"
+              :class="[
+                index % 2 === 1 ? 'md:order-2' : '',
+                'group relative flex aspect-[4/3] items-center justify-center overflow-hidden rounded-[2px] border border-gold-700/40 bg-linear-to-b from-ink-600 via-ink-800 to-ink-950 shadow-xl shadow-ink-950/30 md:aspect-[4/5]',
+              ]"
             >
-              <span class="font-display text-[2rem] font-bold text-ink-900 select-none">
+              <!-- Uploaded photo paints first (behind the overlay hairlines) -->
+              <NuxtImg
+                v-if="founder.image"
+                :src="founder.image"
+                :alt="founder.name"
+                format="webp"
+                width="600"
+                height="750"
+                loading="lazy"
+                class="absolute inset-0 h-full w-full object-cover"
+              />
+              <!-- Monogram fallback when no image is uploaded -->
+              <span
+                v-else
+                class="select-none bg-linear-to-br from-gold-200 via-gold-500 to-gold-700 bg-clip-text font-display text-[clamp(4rem,12vw,8rem)] font-bold leading-none text-transparent"
+              >
                 {{ initials(founder.name) }}
               </span>
+              <span
+                aria-hidden="true"
+                class="pointer-events-none absolute inset-x-0 top-0 h-px bg-linear-to-r from-transparent via-gold-300 to-transparent"
+              />
+              <span
+                aria-hidden="true"
+                class="pointer-events-none absolute inset-2 rounded-[2px] border border-gold-400/15 transition-colors duration-500 group-hover:border-gold-400/50"
+              />
+              <span
+                aria-hidden="true"
+                class="pointer-events-none absolute inset-0 bg-linear-to-t from-gold-900/70 via-transparent to-transparent opacity-0 transition-opacity duration-500 ease-luxe group-hover:opacity-100"
+              />
             </div>
-            <h3 class="font-display text-xl font-medium leading-snug text-ink-900 mb-1">
-              {{ founder.name }}
-            </h3>
-            <span class="text-xs uppercase tracking-[0.24em] text-stone-600 font-medium mb-4 block">
-              {{ founder.role }}
-            </span>
-            <p
-              v-html="founder.story"
-              class="text-sm md:text-base leading-relaxed text-stone-600 max-w-xs mx-auto"
-            />
+
+            <!-- Matter -->
+            <div :class="[index % 2 === 1 ? 'md:order-1' : '', 'text-center md:text-left']">
+              <h3 class="font-display text-2xl font-medium leading-snug text-ink-900 md:text-3xl">
+                {{ founder.name }}
+              </h3>
+              <span class="mt-2 block font-sans text-xs font-medium uppercase tracking-[0.24em] text-black">
+                {{ founder.role }}
+              </span>
+              <span
+                aria-hidden="true"
+                class="mx-auto mt-5 mb-5 block h-px w-20 bg-linear-to-r from-transparent via-gold-300 to-transparent md:mx-0"
+              />
+              <p
+                v-html="founder.story"
+                class="mx-auto max-w-md text-sm leading-relaxed text-stone-600 md:mx-0 md:text-base"
+              />
+              <a
+                v-if="founder.email"
+                :href="`mailto:${founder.email}`"
+                class="mt-4 inline-flex min-h-[44px] items-center gap-2 text-sm font-sans text-ink-800 hover:text-gold-800 transition-colors focus-visible:outline-2 focus-visible:outline-gold-500 focus-visible:outline-offset-2"
+              >
+                <Mail class="h-4 w-4 text-gold-700" aria-hidden="true" />
+                {{ founder.email }}
+              </a>
+            </div>
           </div>
         </div>
 
@@ -186,46 +232,6 @@ function initials(name: string): string {
               {{ reason }}
             </h3>
           </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Capabilities recap linked to /services -->
-    <section class="py-12 md:py-16 bg-ivory-100">
-      <div class="container mx-auto px-5 md:px-8">
-        <div class="mb-12 text-center">
-          <EyebrowLabel>{{ capEyebrow }}</EyebrowLabel>
-          <SectionHeading class="mt-4">{{ capHeading }}</SectionHeading>
-          <p v-if="capIntro" class="mt-6 text-lg text-stone-600 max-w-2xl mx-auto leading-relaxed">
-            {{ capIntro }}
-          </p>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          <div
-            v-for="cap in capabilities"
-            :key="cap.id"
-            class="group flex flex-col items-center rounded-[2px] border border-ivory-200 bg-white p-8 hover:border-gold-500 transition-colors duration-300"
-          >
-            <div class="h-12 w-12 flex items-center justify-center rounded-[2px] border border-ivory-200 text-gold-700 mb-5 group-hover:border-gold-400 transition-colors">
-              <component :is="resolveIcon(cap.icon)" class="h-6 w-6" aria-hidden="true" />
-            </div>
-            <h3 class="font-display text-lg font-medium leading-snug text-ink-900 mb-3 text-center">
-              {{ cap.title }}
-            </h3>
-            <p class="text-sm leading-relaxed text-stone-600 text-center">
-              {{ cap.description }}
-            </p>
-          </div>
-        </div>
-
-        <div class="mt-16 text-center">
-          <NuxtLink
-            to="/services"
-            class="inline-flex min-h-[44px] items-center gap-2 text-sm font-medium font-sans text-gold-800 hover:text-gold-800 hover:letter-spacing-[0.02em] transition-all duration-300 focus-visible:outline-2 focus-visible:outline-gold-500 focus-visible:outline-offset-2"
-          >
-            {{ capLinkLabel }} <span>→</span>
-          </NuxtLink>
         </div>
       </div>
     </section>
