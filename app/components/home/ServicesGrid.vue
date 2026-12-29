@@ -65,7 +65,7 @@ const FAN_CLASSES = [
             width="400"
             height="600"
             loading="lazy"
-            class="absolute inset-0 rounded-2xl object-cover"
+            class="absolute inset-0 h-full w-full rounded-2xl object-cover"
           />
           <!-- Bottom scrim keeps the name readable over any uploaded photo. -->
           <span
