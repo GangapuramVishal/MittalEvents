@@ -62,6 +62,22 @@ useStructuredData(computed(() => buildBreadcrumbSchema([
             class="group relative flex min-h-64 flex-col justify-between gap-8 overflow-hidden rounded-xs border border-gold-700/40 bg-linear-to-b from-ink-600 via-ink-800 to-ink-950 p-6 shadow-xl shadow-ink-950/30 transition-all duration-500 ease-luxe hover:-translate-y-1 hover:border-gold-400 hover:shadow-2xl hover:shadow-gold-500/25 md:min-h-72 md:p-8"
             :aria-label="`Service: ${svc.name}`"
           >
+            <template v-if="svc.thumbnailUrl">
+              <NuxtImg
+                :src="svc.thumbnailUrl"
+                :alt="svc.name"
+                format="webp"
+                width="800"
+                height="600"
+                loading="lazy"
+                class="absolute inset-0 h-full w-full rounded-xs object-cover"
+              />
+              <!-- Gradient overlay keeps ivory/stone text readable across the card -->
+              <span
+                aria-hidden="true"
+                class="pointer-events-none absolute inset-0 bg-linear-to-b from-ink-950/80 via-ink-950/50 to-ink-950/80"
+              />
+            </template>
             <span
               aria-hidden="true"
               class="pointer-events-none absolute inset-x-0 top-0 h-px bg-linear-to-r from-transparent via-gold-300 to-transparent"
@@ -75,18 +91,24 @@ useStructuredData(computed(() => buildBreadcrumbSchema([
               class="pointer-events-none absolute inset-2 rounded-xs border border-gold-400/15 transition-colors duration-500 group-hover:border-gold-400/50"
             />
 
-            <div class="relative flex h-12 w-12 items-center justify-center rounded-xs border border-gold-500/50 bg-ink-900/60 text-gold-300 transition-colors duration-500 group-hover:border-gold-300 group-hover:text-gold-200">
+            <div
+              v-if="!svc.thumbnailUrl"
+              class="relative flex h-12 w-12 items-center justify-center rounded-xs border border-gold-500/50 bg-ink-900/60 text-gold-300 transition-colors duration-500 group-hover:border-gold-300 group-hover:text-gold-200"
+            >
               <component :is="resolveIcon(svc.icon)" class="h-6 w-6" aria-hidden="true" />
             </div>
 
-            <div class="relative">
+            <div class="relative mt-auto">
               <h2 class="font-display text-xl font-medium leading-snug text-ivory-100">
                 {{ svc.name }}
               </h2>
-              <p v-if="svc.shortDescription" class="mt-2 line-clamp-3 text-sm leading-relaxed text-stone-400">
+              <p
+                v-if="svc.shortDescription"
+                class="mt-1.5 line-clamp-2 text-xs leading-relaxed text-stone-400 transition-all duration-500 ease-luxe md:max-h-0 md:translate-y-2 md:opacity-0 md:group-hover:max-h-10 md:group-hover:translate-y-0 md:group-hover:opacity-100 md:group-focus-visible:max-h-10 md:group-focus-visible:translate-y-0 md:group-focus-visible:opacity-100"
+              >
                 {{ svc.shortDescription }}
               </p>
-              <span class="mt-4 inline-flex min-h-11 items-center gap-2 text-[11px] font-medium uppercase tracking-widest text-gold-300">
+              <span class="mt-2 inline-flex min-h-11 items-center gap-2 text-[11px] font-medium uppercase tracking-widest text-gold-300 md:min-h-0">
                 Know more
                 <span
                   aria-hidden="true"
